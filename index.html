@@ -4,1214 +4,509 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
+<title>PGN Opening Repertoire Maker</title>
 
-<title>PGN Tree Maker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
 <style>
-:root {
-  --bg:#0b1220;
-  --card:#131e2e;
-  --input:#09111d;
-  --border:#293950;
-  --text:#edf3fb;
-  --muted:#9aabc0;
-  --accent:#f4c84a;
-  --green:#55c69a;
-  --red:#ff7777;
-}
-
-* {
-  box-sizing:border-box;
-}
-
-body {
+*{box-sizing:border-box}
+body{
   margin:0;
-  background:var(--bg);
-  color:var(--text);
+  padding:20px;
+  background:#101318;
+  color:#e8edf2;
   font-family:Arial,sans-serif;
 }
-
-header {
-  padding:22px 16px;
-  background:#101a2a;
-  border-bottom:1px solid var(--border);
-}
-
-.container {
-  max-width:1000px;
-  margin:auto;
-  padding:16px;
-}
-
-h1 {
-  margin:0;
-  font-size:25px;
-}
-
-h2 {
-  font-size:17px;
-  margin:0 0 14px;
-}
-
-.subtitle {
-  color:var(--muted);
-  margin-top:7px;
-  font-size:13px;
-}
-
-.panel {
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:16px;
+.container{max-width:950px;margin:auto}
+h1{font-size:25px;margin-bottom:8px}
+.subtitle{color:#9ba6b2;margin-bottom:25px}
+.card{
+  background:#1b2028;
+  border:1px solid #303844;
+  border-radius:12px;
+  padding:18px;
   margin-bottom:16px;
 }
-
-textarea {
+textarea{
   width:100%;
   min-height:260px;
-  resize:vertical;
+  background:#11161d;
+  color:#e8edf2;
+  border:1px solid #3a4553;
+  border-radius:8px;
   padding:13px;
-  border-radius:10px;
-  border:1px solid var(--border);
-  background:var(--input);
-  color:var(--text);
+  resize:vertical;
   font-family:monospace;
   font-size:13px;
-  line-height:1.6;
-  outline:none;
 }
-
-textarea:focus {
-  border-color:var(--accent);
-}
-
-button,
-.upload {
+button{
   border:0;
-  padding:11px 15px;
-  border-radius:9px;
-  background:var(--accent);
-  color:#151515;
-  font-weight:bold;
+  border-radius:8px;
+  padding:12px 17px;
   cursor:pointer;
-  font-size:14px;
+  font-weight:600;
+  margin:5px 5px 5px 0;
 }
-
-.secondary {
-  background:#233249;
-  color:white;
-}
-
-button:disabled {
-  opacity:.4;
-  cursor:not-allowed;
-}
-
-.actions {
-  display:flex;
-  flex-wrap:wrap;
-  gap:9px;
-  margin-top:12px;
-}
-
-.upload input {
-  display:none;
-}
-
-.stats {
+.primary{background:#e5b94f;color:#171717}
+.secondary{background:#303b49;color:white}
+.success{background:#27845b;color:white}
+.danger{background:#a83e45;color:white}
+button:disabled{opacity:.4;cursor:not-allowed}
+.stats{
   display:grid;
-  grid-template-columns:repeat(4,1fr);
+  grid-template-columns:repeat(3,1fr);
   gap:10px;
-  margin-bottom:16px;
 }
-
-.stat {
-  background:#1c2a40;
-  border-radius:10px;
-  padding:12px;
+.stat{
+  background:#11161d;
+  border-radius:9px;
+  padding:13px;
 }
-
-.stat strong {
-  display:block;
-  font-size:23px;
+.stat strong{display:block;font-size:23px;margin-top:6px}
+.muted{color:#9ba6b2;font-size:13px}
+.opening{
+  background:#11161d;
+  border:1px solid #303844;
+  border-radius:9px;
+  padding:14px;
+  margin-top:10px;
 }
-
-.stat span {
-  color:var(--muted);
-  font-size:12px;
-}
-
-.status {
-  color:var(--muted);
-  font-size:13px;
-  margin-top:12px;
-  overflow-wrap:anywhere;
-}
-
-.status.error {
-  color:var(--red);
-}
-
-.status.success {
-  color:var(--green);
-}
-
-#downloads {
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-  margin-top:15px;
-}
-
-.download-group {
-  background:#1c2a40;
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:12px;
-}
-
-.download-group h3 {
-  font-size:14px;
-  margin:0 0 9px;
-}
-
-.download-item {
+.opening h3{margin:0 0 8px}
+.file-row{
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:10px;
-  padding:9px 0;
-  border-top:1px solid var(--border);
-  font-size:13px;
+  flex-wrap:wrap;
 }
-
-.download-item button {
-  padding:7px 11px;
+.preview{
+  background:#11161d;
+  border-radius:8px;
+  padding:12px;
+  overflow:auto;
+  white-space:pre-wrap;
+  font-family:monospace;
   font-size:12px;
-  flex-shrink:0;
+  max-height:350px;
 }
-
-.badge {
-  color:var(--muted);
-  font-size:11px;
-}
-
-footer {
-  text-align:center;
-  color:var(--muted);
-  font-size:12px;
-  padding:20px;
-}
-
-@media(max-width:650px) {
-  .container {
-    padding:11px;
-  }
-
-  .panel {
-    padding:13px;
-  }
-
-  h1 {
-    font-size:21px;
-  }
-
-  .stats {
-    grid-template-columns:repeat(2,1fr);
-  }
-
-  .stat strong {
-    font-size:20px;
-  }
-
-  button,.upload {
-    font-size:13px;
-  }
+.hidden{display:none}
+@media(max-width:550px){
+  body{padding:12px}
+  .stats{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
 
 <body>
+<div class="container">
 
-<header>
-  <div class="container">
-    <h1>♟ PGN Tree Maker</h1>
-    <div class="subtitle">
-      Merge chess games into opening repertoires and variation trees.
-    </div>
-  </div>
-</header>
-
-<main class="container">
-
-<!-- INPUT -->
-
-<section class="panel">
-
-<h2>01. Import PGN Games</h2>
-
-<textarea
-  id="input"
-  spellcheck="false"
-  placeholder="Paste multiple PGN games here..."
-></textarea>
-
-<div class="actions">
-
-<label class="upload">
-Import PGN / TXT
-<input
-  type="file"
-  id="file"
-  accept=".pgn,.txt"
->
-</label>
-
-<button id="build">
-Build Repertoires
-</button>
-
-<button id="clear" class="secondary">
-Clear
-</button>
-
-</div>
-
-<div id="status" class="status">
-Ready. Paste your PGN games.
-</div>
-
-</section>
-
-<!-- STATISTICS -->
-
-<section class="panel">
-
-<h2>02. Statistics</h2>
-
-<div class="stats">
-
-<div class="stat">
-<strong id="games">0</strong>
-<span>Total Games</span>
-</div>
-
-<div class="stat">
-<strong id="whiteWins">0</strong>
-<span>White Wins</span>
-</div>
-
-<div class="stat">
-<strong id="blackWins">0</strong>
-<span>Black Wins</span>
-</div>
-
-<div class="stat">
-<strong id="draws">0</strong>
-<span>Draws</span>
-</div>
-
-</div>
-
-<div class="stats">
-
-<div class="stat">
-<strong id="openings">0</strong>
-<span>Opening Groups</span>
-</div>
-
-<div class="stat">
-<strong id="moves">0</strong>
-<span>Move Nodes</span>
-</div>
-
-<div class="stat">
-<strong id="branches">0</strong>
-<span>Variation Branches</span>
-</div>
-
-<div class="stat">
-<strong id="skipped">0</strong>
-<span>Skipped Games</span>
-</div>
-
-</div>
-
-</section>
-
-<!-- EXPORT -->
-
-<section class="panel">
-
-<h2>03. Export Repertoires</h2>
-
+<h1>♟ PGN Opening Repertoire Maker</h1>
 <p class="subtitle">
-Download separate result files and opening-wise repertoires.
+Organize your chess games into opening-wise variation repertoires.
 </p>
 
-<div class="actions">
-
-<button id="downloadZip" disabled>
-Download All ZIP
-</button>
-
-<button id="downloadComplete" class="secondary" disabled>
-Complete PGN
-</button>
-
+<div class="card">
+  <h3>1. Import PGN Games</h3>
+  <textarea id="pgnInput" placeholder="Paste multiple PGN games here..."></textarea>
+  <br><br>
+  <input type="file" id="fileInput" accept=".pgn,.txt" multiple>
+  <br><br>
+  <button class="primary" onclick="buildRepertoires()">Build Repertoires</button>
+  <button class="secondary" onclick="clearAll()">Clear</button>
+  <p class="muted">Supports PGN games with Event and Result headers.</p>
 </div>
 
-<div id="downloads"></div>
+<div id="results" class="hidden">
 
-</section>
-
-<!-- PREVIEW -->
-
-<section class="panel">
-
-<h2>04. PGN Preview</h2>
-
-<textarea
-  id="output"
-  readonly
-  placeholder="Merged PGN preview will appear here..."
-></textarea>
-
-<div class="actions">
-
-<button id="copy" class="secondary" disabled>
-Copy Preview
-</button>
-
+<div class="card">
+  <h3>2. Summary</h3>
+  <div class="stats">
+    <div class="stat">Total Games<strong id="totalGames">0</strong></div>
+    <div class="stat">Openings<strong id="totalOpenings">0</strong></div>
+    <div class="stat">Invalid<strong id="invalidGames">0</strong></div>
+    <div class="stat">White Wins<strong id="whiteWins">0</strong></div>
+    <div class="stat">Black Wins<strong id="blackWins">0</strong></div>
+    <div class="stat">Draws<strong id="draws">0</strong></div>
+  </div>
 </div>
 
-</section>
+<div class="card">
+  <h3>3. Download All</h3>
+  <button class="success" onclick="downloadZip()">Download All PGNs (ZIP)</button>
+  <button class="secondary" onclick="downloadComplete()">Download Complete Repertoire</button>
+</div>
 
-</main>
+<div class="card">
+  <h3>4. Opening-wise PGN Files</h3>
+  <div id="openingList"></div>
+</div>
 
-<footer>
-PGN Tree Maker · Free · Browser-based
-</footer>
+<div class="card">
+  <h3>5. Complete Repertoire Preview</h3>
+  <div class="preview" id="preview"></div>
+  <br>
+  <button class="secondary" onclick="copyComplete()">Copy Complete PGN</button>
+</div>
 
+</div>
+</div>
 
-<script type="module">
-
-import { Chess } from
-'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
-
-import JSZip from
-'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
-
+<script>
+let openingFiles = {};
+let completePGN = "";
+let stats = {};
 
 const $ = id => document.getElementById(id);
 
-let exportFiles = [];
-let completePGN = '';
-let previewPGN = '';
+// Read uploaded files
+$("fileInput").addEventListener("change", async function(){
+  let all = [];
+  for(const file of this.files){
+    all.push(await file.text());
+  }
+  $("pgnInput").value =
+    [$("pgnInput").value, ...all].filter(Boolean).join("\n\n");
+});
 
+// Split PGN games using Event headers
+function splitGames(text){
+  text = text.replace(/\r/g, "");
+  const lines = text.split("\n");
+  const games = [];
+  let current = [];
 
-// STATUS
+  for(const line of lines){
+    if(/^\s*\[Event\s+"/i.test(line) && current.length){
+      const content = current.join("\n").trim();
+      if(content) games.push(content);
+      current = [];
+    }
+    current.push(line);
+  }
 
-function setStatus(message,error=false) {
+  const last = current.join("\n").trim();
+  if(last) games.push(last);
 
-  $('status').textContent = message;
-
-  $('status').className =
-    'status ' + (error ? 'error' : 'success');
-
+  return games;
 }
 
+// Extract PGN header
+function getHeader(pgn, name){
+  const regex = new RegExp(
+    '^\\s*\\[' + name + '\\s+"([^"]*)"\\]',
+    'im'
+  );
+  const match = pgn.match(regex);
+  return match ? match[1].trim() : "";
+}
 
-// SPLIT GAMES
+// Remove numbering from Event name
+function cleanOpeningName(event){
+  let name = event || "Unknown Opening";
 
-function splitGames(text) {
-
-  const cleaned = text
-    .replace(/\r/g,'')
+  name = name
+    .replace(/^\s*\d+\s*[\.\)]\s*/, "")
+    .replace(/^\s*\d+\.\.\.\s*/, "")
     .trim();
 
-  if(!cleaned) return [];
-
-  return cleaned
-    .split(/(?=^\s*\[Event\s)/m)
-    .map(x=>x.trim())
-    .filter(Boolean);
-
+  return name || "Unknown Opening";
 }
 
+// Safe filename
+function safeFilename(name){
+  return name
+    .replace(/[\\/:*?"<>|]/g, "")
+    .replace(/\s+/g, "_")
+    .replace(/\.+$/g, "")
+    .substring(0, 100) || "Unknown_Opening";
+}
 
-// READ HEADERS
+// Parse PGN into chess.js game object
+function parseGame(pgn){
+  try{
+    const chess = new Chess();
+    const loaded = chess.load_pgn(pgn, { sloppy: true });
 
-function getHeaders(pgn) {
+    if(loaded === false) return null;
 
-  const headers = {};
+    return {
+      chess,
+      moves: chess.history(),
+      headers: chess.header()
+    };
+  }catch(e){
+    return null;
+  }
+}
 
-  for(const match of pgn.matchAll(
-    /^\s*\[([A-Za-z0-9_]+)\s+"(.*)"\]\s*$/gm
-  )) {
+// Build variation tree
+function createTree(games){
+  const root = {children: new Map()};
 
-    headers[match[1]] = match[2];
+  for(const game of games){
+    let node = root;
 
+    for(const move of game.moves){
+      if(!node.children.has(move)){
+        node.children.set(move, {move, children:new Map()});
+      }
+      node = node.children.get(move);
+    }
   }
 
-  return headers;
-
+  return root;
 }
 
+// Render variation tree as PGN
+function renderTree(node, moveNumber=1, whiteTurn=true){
+  const moves = [...node.children.values()];
+  if(!moves.length) return "";
 
-// PARSE MOVES
+  let output = "";
 
-function parseMoves(pgn) {
+  moves.forEach((moveNode, index) => {
+    const isMain = index === 0;
 
-  const chess = new Chess();
+    let moveText = "";
+    if(whiteTurn){
+      moveText += moveNumber + ". ";
+    }else if(isMain){
+      moveText += moveNumber + "... ";
+    }
 
-  chess.loadPgn(pgn,{
-    strict:false
+    moveText += moveNode.move;
+
+    const continuation = renderTree(
+      moveNode,
+      whiteTurn ? moveNumber : moveNumber + 1,
+      !whiteTurn
+    );
+
+    if(!isMain){
+      output += "(" + moveText +
+        (continuation ? " " + continuation : "") + ") ";
+    }else{
+      output += moveText + " ";
+      if(continuation) output += continuation + " ";
+    }
   });
-
-  return chess.history({
-    verbose:true
-  }).map(move=>move.san);
-
-}
-
-
-// CREATE TREE NODE
-
-function createNode() {
-
-  return {
-    children:new Map(),
-    terminal:0
-  };
-
-}
-
-
-// INSERT GAME
-
-function insertGame(root,moves) {
-
-  let current = root;
-
-  for(const move of moves) {
-
-    if(!current.children.has(move)) {
-
-      current.children.set(
-        move,
-        createNode()
-      );
-
-    }
-
-    current = current.children.get(move);
-
-  }
-
-  current.terminal++;
-
-}
-
-
-// STATISTICS
-
-function getStatistics(root) {
-
-  let moves = 0;
-  let branches = 0;
-
-  function walk(node) {
-
-    if(node.children.size > 1) {
-      branches++;
-    }
-
-    for(const child of node.children.values()) {
-
-      moves++;
-
-      walk(child);
-
-    }
-
-  }
-
-  walk(root);
-
-  return {
-    moves,
-    branches
-  };
-
-}
-
-
-// RENDER TREE
-
-function renderTree(root,ply=0) {
-
-  const entries = [
-    ...root.children.entries()
-  ];
-
-  if(!entries.length) return '';
-
-  function moveNumber(move,position) {
-
-    const n = Math.floor(position/2)+1;
-
-    return position%2===0
-      ? `${n}. ${move}`
-      : `${n}... ${move}`;
-
-  }
-
-  const [mainMove,mainNode] = entries[0];
-
-  let output = '';
-
-  // ALTERNATIVE VARIATIONS
-
-  for(let i=1;i<entries.length;i++) {
-
-    const [altMove,altNode] = entries[i];
-
-    const continuation =
-      renderTree(altNode,ply+1);
-
-    output += '('+
-      moveNumber(altMove,ply)+
-      (continuation ? ' '+continuation : '')+
-      ') ';
-
-  }
-
-  // MAIN LINE
-
-  output += moveNumber(mainMove,ply);
-
-  const continuation =
-    renderTree(mainNode,ply+1);
-
-  if(continuation) {
-    output += ' '+continuation;
-  }
 
   return output.trim();
-
 }
 
+// Make PGN from tree
+function makeTreePGN(openingName, games){
+  const tree = createTree(games);
+  const moves = renderTree(tree);
 
-// WRAP PGN
+  return [
+    '[Event "' + openingName.replace(/"/g, "'") + '"]',
+    '[White "White"]',
+    '[Black "Black"]',
+    '[Result "*"]',
+    "",
+    moves + " *"
+  ].join("\n");
+}
 
-function wrapPGN(text) {
+// Main process
+function buildRepertoires(){
+  const raw = $("pgnInput").value.trim();
 
-  const tokens = text.split(/\s+/);
+  if(!raw){
+    alert("Please paste or upload PGN games first.");
+    return;
+  }
 
-  let lines = [];
-  let line = '';
+  if(typeof Chess === "undefined" || typeof JSZip === "undefined"){
+    alert("Required libraries could not load. Check your internet connection.");
+    return;
+  }
 
-  for(const token of tokens) {
+  const chunks = splitGames(raw);
 
-    if((line+' '+token).trim().length > 78) {
+  openingFiles = {};
+  stats = {
+    total:0,
+    invalid:0,
+    white:0,
+    black:0,
+    draws:0
+  };
 
-      lines.push(line);
-      line = token;
+  let grouped = {};
+  let resultGroups = {
+    "White Wins":[],
+    "Black Wins":[],
+    "Draw Games":[]
+  };
 
-    } else {
+  for(const pgn of chunks){
+    if(!pgn.trim()) continue;
 
-      line += (line ? ' ' : '')+token;
+    const parsed = parseGame(pgn);
 
+    if(!parsed){
+      stats.invalid++;
+      continue;
     }
 
-  }
+    const event = getHeader(pgn, "Event");
+    const opening = cleanOpeningName(event);
 
-  if(line) lines.push(line);
+    const result = getHeader(pgn, "Result") ||
+      parsed.headers.Result || "*";
 
-  return lines.join('\n');
+    if(!grouped[opening]) grouped[opening] = [];
+    grouped[opening].push(parsed);
 
-}
-
-
-// GENERATE PGN
-
-function makeTreePGN(games,title,eco=null) {
-
-  if(!games.length) return '';
-
-  const root = createNode();
-
-  for(const game of games) {
-
-    insertGame(root,game.moves);
-
-  }
-
-  const headers = [
-
-    `[Event "${title}"]`,
-    '[Site "?"]',
-    '[Date "????.??.??"]',
-    '[Round "?"]',
-    '[White "Multiple"]',
-    '[Black "Multiple"]',
-    '[Result "*"]'
-
-  ];
-
-  if(eco && eco !== 'Unknown_ECO') {
-
-    headers.push(`[ECO "${eco}"]`);
-
-  }
-
-  const moves = renderTree(root);
-
-  return headers.join('\n')+
-    '\n\n'+
-    wrapPGN(moves)+
-    ' *\n';
-
-}
-
-
-// CREATE EXPORT FILE
-
-function addExportFile(name,content) {
-
-  exportFiles.push({
-    name,
-    content
-  });
-
-}
-
-
-// DOWNLOAD SINGLE FILE
-
-function downloadSingle(name,content) {
-
-  const blob = new Blob(
-    [content],
-    {
-      type:'application/x-chess-pgn;charset=utf-8'
+    if(result === "1-0"){
+      stats.white++;
+      resultGroups["White Wins"].push(parsed);
+    }else if(result === "0-1"){
+      stats.black++;
+      resultGroups["Black Wins"].push(parsed);
+    }else if(result === "1/2-1/2"){
+      stats.draws++;
+      resultGroups["Draw Games"].push(parsed);
     }
-  );
 
+    stats.total++;
+  }
+
+  // Opening-wise files
+  for(const [opening, games] of Object.entries(grouped)){
+    openingFiles[safeFilename(opening) + ".pgn"] =
+      makeTreePGN(opening, games);
+  }
+
+  // Result-wise files
+  for(const [name, games] of Object.entries(resultGroups)){
+    if(games.length){
+      openingFiles[safeFilename(name) + ".pgn"] =
+        makeTreePGN(name, games);
+    }
+  }
+
+  // Complete repertoire
+  let allParts = [];
+
+  for(const [opening, games] of Object.entries(grouped)){
+    allParts.push(makeTreePGN(opening, games));
+  }
+
+  completePGN = allParts.join("\n\n");
+
+  showResults(grouped);
+}
+
+// Display results
+function showResults(grouped){
+  $("results").classList.remove("hidden");
+
+  $("totalGames").textContent = stats.total;
+  $("totalOpenings").textContent = Object.keys(grouped).length;
+  $("invalidGames").textContent = stats.invalid;
+  $("whiteWins").textContent = stats.white;
+  $("blackWins").textContent = stats.black;
+  $("draws").textContent = stats.draws;
+
+  const list = $("openingList");
+  list.innerHTML = "";
+
+  for(const [opening, games] of Object.entries(grouped)){
+    const filename = safeFilename(opening) + ".pgn";
+
+    const div = document.createElement("div");
+    div.className = "opening";
+
+    const row = document.createElement("div");
+    row.className = "file-row";
+
+    const info = document.createElement("div");
+    const title = document.createElement("h3");
+    title.textContent = opening;
+
+    const count = document.createElement("span");
+    count.className = "muted";
+    count.textContent = games.length + " games";
+
+    info.append(title, count);
+
+    const button = document.createElement("button");
+    button.className = "success";
+    button.textContent = "Download PGN";
+    button.onclick = () => downloadFile(
+      filename,
+      openingFiles[filename]
+    );
+
+    row.append(info, button);
+    div.append(row);
+    list.append(div);
+  }
+
+  $("preview").textContent = completePGN;
+}
+
+// Download a single file
+function downloadFile(filename, content){
+  const blob = new Blob([content], {type:"application/x-chess-pgn"});
   const url = URL.createObjectURL(blob);
 
-  const a = document.createElement('a');
-
+  const a = document.createElement("a");
   a.href = url;
-  a.download = name;
-
+  a.download = filename;
   a.click();
 
-  setTimeout(()=>{
-    URL.revokeObjectURL(url);
-  },1000);
-
+  URL.revokeObjectURL(url);
 }
 
-
-// DOWNLOAD ZIP
-
-async function downloadZIP() {
-
-  if(!exportFiles.length) return;
-
+// Download all files in ZIP
+async function downloadZip(){
   const zip = new JSZip();
 
-  for(const file of exportFiles) {
-
-    zip.file(file.name,file.content);
-
+  for(const [filename, content] of Object.entries(openingFiles)){
+    zip.file(filename, content);
   }
 
-  const blob = await zip.generateAsync({
-
-    type:'blob',
-
-    compression:'DEFLATE',
-
-    compressionOptions:{
-      level:6
-    }
-
-  });
-
+  const blob = await zip.generateAsync({type:"blob"});
   const url = URL.createObjectURL(blob);
 
-  const a = document.createElement('a');
-
+  const a = document.createElement("a");
   a.href = url;
-  a.download = 'PGN_Tree_Maker.zip';
-
+  a.download = "Chess_Opening_Repertoires.zip";
   a.click();
 
-  setTimeout(()=>{
-    URL.revokeObjectURL(url);
-  },1000);
-
+  URL.revokeObjectURL(url);
 }
 
-
-// CREATE DOWNLOAD SECTION
-
-function createDownloadSection(title,files) {
-
-  if(!files.length) return;
-
-  const container = document.createElement('div');
-
-  container.className = 'download-group';
-
-  const heading = document.createElement('h3');
-
-  heading.textContent = title;
-
-  container.appendChild(heading);
-
-  files.forEach(file=>{
-
-    const row = document.createElement('div');
-
-    row.className = 'download-item';
-
-    const info = document.createElement('div');
-
-    info.textContent = file.name;
-
-    const button = document.createElement('button');
-
-    button.textContent = 'Download';
-
-    button.addEventListener('click',()=>{
-
-      downloadSingle(
-        file.name.split('/').pop(),
-        file.content
-      );
-
-    });
-
-    row.appendChild(info);
-    row.appendChild(button);
-
-    container.appendChild(row);
-
-  });
-
-  $('downloads').appendChild(container);
-
+// Download complete repertoire
+function downloadComplete(){
+  downloadFile("Complete_Repertoire.pgn", completePGN);
 }
 
-
-// MAIN PROCESSOR
-
-function buildRepertoires() {
-
-  const chunks = splitGames(
-    $('input').value
-  );
-
-  if(!chunks.length) {
-
-    setStatus(
-      'Please paste PGN games first.',
-      true
-    );
-
-    return;
-
+// Copy complete PGN
+async function copyComplete(){
+  try{
+    await navigator.clipboard.writeText(completePGN);
+    alert("Complete PGN copied!");
+  }catch(e){
+    alert("Copy failed. Please select and copy the preview manually.");
   }
-
-  const allGames = [];
-
-  const whiteWins = [];
-  const blackWins = [];
-  const draws = [];
-
-  const openingGroups = new Map();
-
-  let failed = 0;
-
-  // PROCESS EACH GAME
-
-  for(const pgn of chunks) {
-
-    try {
-
-      const headers = getHeaders(pgn);
-
-      const moves = parseMoves(pgn);
-
-      if(!moves.length) {
-        throw new Error('No moves found');
-      }
-
-      const game = {
-        headers,
-        moves
-      };
-
-      allGames.push(game);
-
-      // RESULT FILTER
-
-      if(headers.Result === '1-0') {
-
-        whiteWins.push(game);
-
-      } else if(headers.Result === '0-1') {
-
-        blackWins.push(game);
-
-      } else if(headers.Result === '1/2-1/2') {
-
-        draws.push(game);
-
-      }
-
-      // ECO FILTER
-
-      const eco = headers.ECO || 'Unknown_ECO';
-
-      if(!openingGroups.has(eco)) {
-
-        openingGroups.set(eco,[]);
-
-      }
-
-      openingGroups.get(eco).push(game);
-
-    } catch(error) {
-
-      failed++;
-
-      console.warn('PGN parsing error:',error);
-
-    }
-
-  }
-
-  if(!allGames.length) {
-
-    setStatus(
-      'No valid games found. Check PGN format.',
-      true
-    );
-
-    return;
-
-  }
-
-
-  // RESET EXPORTS
-
-  exportFiles = [];
-
-  $('downloads').innerHTML = '';
-
-
-  // WHITE WINS
-
-  const whitePGN = makeTreePGN(
-    whiteWins,
-    'White Wins'
-  );
-
-  if(whiteWins.length) {
-
-    addExportFile(
-      'Results/White_Wins.pgn',
-      whitePGN
-    );
-
-    createDownloadSection(
-      '♔ White Wins ('+whiteWins.length+')',
-      [{
-        name:'White_Wins.pgn',
-        content:whitePGN
-      }]
-    );
-
-  }
-
-
-  // BLACK WINS
-
-  const blackPGN = makeTreePGN(
-    blackWins,
-    'Black Wins'
-  );
-
-  if(blackWins.length) {
-
-    addExportFile(
-      'Results/Black_Wins.pgn',
-      blackPGN
-    );
-
-    createDownloadSection(
-      '♚ Black Wins ('+blackWins.length+')',
-      [{
-        name:'Black_Wins.pgn',
-        content:blackPGN
-      }]
-    );
-
-  }
-
-
-  // DRAWS
-
-  const drawPGN = makeTreePGN(
-    draws,
-    'Draw Games'
-  );
-
-  if(draws.length) {
-
-    addExportFile(
-      'Results/Draw_Games.pgn',
-      drawPGN
-    );
-
-    createDownloadSection(
-      '½ Draw Games ('+draws.length+')',
-      [{
-        name:'Draw_Games.pgn',
-        content:drawPGN
-      }]
-    );
-
-  }
-
-
-  // OPENING-WISE EXPORT
-
-  const openingFiles = [];
-
-  for(const [eco,games] of openingGroups) {
-
-    const pgn = makeTreePGN(
-      games,
-      'Opening '+eco,
-      eco
-    );
-
-    const file = {
-
-      name:`Opening_Repertoires/${eco}.pgn`,
-
-      content:pgn
-
-    };
-
-    openingFiles.push(file);
-
-    addExportFile(
-      file.name,
-      file.content
-    );
-
-  }
-
-
-  createDownloadSection(
-    '♟ Opening Repertoires ('+openingFiles.length+')',
-    openingFiles
-  );
-
-
-  // COMPLETE TREE
-
-  completePGN = makeTreePGN(
-    allGames,
-    'Complete Repertoire'
-  );
-
-  addExportFile(
-    'Complete_Repertoire.pgn',
-    completePGN
-  );
-
-  previewPGN = completePGN;
-
-  $('output').value = previewPGN;
-
-
-  // STATISTICS
-
-  const root = createNode();
-
-  for(const game of allGames) {
-
-    insertGame(root,game.moves);
-
-  }
-
-  const stats = getStatistics(root);
-
-  $('games').textContent = allGames.length;
-
-  $('whiteWins').textContent = whiteWins.length;
-
-  $('blackWins').textContent = blackWins.length;
-
-  $('draws').textContent = draws.length;
-
-  $('openings').textContent = openingGroups.size;
-
-  $('moves').textContent = stats.moves;
-
-  $('branches').textContent = stats.branches;
-
-  $('skipped').textContent = failed;
-
-
-  // ENABLE BUTTONS
-
-  $('downloadZip').disabled = false;
-
-  $('downloadComplete').disabled = false;
-
-  $('copy').disabled = false;
-
-
-  setStatus(
-
-    'Successfully processed '+allGames.length+
-    ' games. '+
-    whiteWins.length+' White wins, '+
-    blackWins.length+' Black wins, '+
-    draws.length+' draws, '+
-    openingGroups.size+' opening groups. '+
-    failed+' skipped.'
-
-  );
-
 }
 
-
-// IMPORT FILE
-
-$('file').addEventListener('change',async event=>{
-
-  const file = event.target.files[0];
-
-  if(!file) return;
-
-  $('input').value = await file.text();
-
-  setStatus(
-    file.name+' imported successfully.'
-  );
-
-});
-
-
-// BUILD BUTTON
-
-$('build').addEventListener(
-  'click',
-  buildRepertoires
-);
-
-
-// ZIP BUTTON
-
-$('downloadZip').addEventListener(
-  'click',
-  downloadZIP
-);
-
-
-// COMPLETE PGN BUTTON
-
-$('downloadComplete').addEventListener(
-  'click',
-  ()=>downloadSingle(
-    'Complete_Repertoire.pgn',
-    completePGN
-  )
-);
-
-
-// COPY BUTTON
-
-$('copy').addEventListener('click',async()=>{
-
-  try {
-
-    await navigator.clipboard.writeText(
-      previewPGN
-    );
-
-    setStatus('PGN copied successfully.');
-
-  } catch(error) {
-
-    $('output').select();
-
-    document.execCommand('copy');
-
-    setStatus('PGN selected for copying.');
-
-  }
-
-});
-
-
-// CLEAR BUTTON
-
-$('clear').addEventListener('click',()=>{
-
-  $('input').value = '';
-
-  $('output').value = '';
-
-  $('downloads').innerHTML = '';
-
-  const resetIds = [
-
-    'games',
-    'whiteWins',
-    'blackWins',
-    'draws',
-    'openings',
-    'moves',
-    'branches',
-    'skipped'
-
-  ];
-
-  resetIds.forEach(id=>{
-
-    $(id).textContent = '0';
-
-  });
-
-  $('downloadZip').disabled = true;
-
-  $('downloadComplete').disabled = true;
-
-  $('copy').disabled = true;
-
-  exportFiles = [];
-
-  completePGN = '';
-
-  previewPGN = '';
-
-  setStatus('Ready for new PGN games.');
-
-});
-
+// Clear everything
+function clearAll(){
+  $("pgnInput").value = "";
+  $("fileInput").value = "";
+  $("results").classList.add("hidden");
+  $("openingList").innerHTML = "";
+  $("preview").textContent = "";
+  openingFiles = {};
+  completePGN = "";
+}
 </script>
 
 </body>
