@@ -289,7 +289,7 @@ Ready. Paste your PGN games.
 <h2>04. Opening-wise Repertoires</h2>
 
 <p class="subtitle">
-Each opening contains its own merged variation tree.
+50 common openings are identified from moves. All other games go into Others.
 </p>
 
 <div class="actions">
@@ -329,6 +329,7 @@ const $ = id => document.getElementById(id);
 
 let finalPGN = '';
 let openingFiles = {};
+let openingFileNames = {};
 let resultFiles = {};
 let zipFiles = {};
 
@@ -337,9 +338,12 @@ let zipFiles = {};
 // -----------------------------
 
 function setStatus(message,error=false) {
+
   $('status').textContent = message;
+
   $('status').className =
     'status ' + (error ? 'error' : 'success');
+
 }
 
 // -----------------------------
@@ -356,6 +360,7 @@ function splitGames(text) {
     .split(/(?=^\s*\[Event\s)/m)
     .map(x=>x.trim())
     .filter(Boolean);
+
 }
 
 // -----------------------------
@@ -369,24 +374,163 @@ function getHeaders(pgn) {
   for(const match of pgn.matchAll(
     /^\s*\[([A-Za-z0-9_]+)\s+"(.*)"\]\s*$/gm
   )) {
+
     headers[match[1]] = match[2];
+
   }
 
   return headers;
+
 }
 
 // -----------------------------
-// OPENING NAME FROM EVENT
+// OPENING IDENTIFICATION DATABASE
 // -----------------------------
 
-function getOpeningName(event) {
+const OPENING_DATABASE = [
 
-  if(!event) return 'Unknown Opening';
+  ["Ruy Lopez", "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7"],
 
-  return event
-    .replace(/^\s*\d+\s*\.\.\.\s*/,'')
-    .replace(/^\s*\d+\s*\.\s*/,'')
-    .trim() || 'Unknown Opening';
+  ["Italian Game", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 a6"],
+
+  ["Sicilian Najdorf", "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6"],
+
+  ["Sicilian Dragon", "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6"],
+
+  ["Sicilian Classical", "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6"],
+
+  ["Sicilian Scheveningen", "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6"],
+
+  ["Sicilian Alapin", "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 Nc6"],
+
+  ["French Winawer", "e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3"],
+
+  ["French Steinitz", "e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 f4 c5"],
+
+  ["French Exchange", "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6"],
+
+  ["French Advance", "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6"],
+
+  ["Caro-Kann Classical", "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6"],
+
+  ["Caro-Kann Advance", "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 Nd7"],
+
+  ["Caro-Kann Exchange", "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6"],
+
+  ["Queen's Gambit Declined", "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O"],
+
+  ["Queen's Gambit Accepted", "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5"],
+
+  ["Slav Defense", "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5"],
+
+  ["Semi-Slav Defense", "d4 d5 c4 e6 Nf3 Nf6 Nc3 c6 e3 Nbd7"],
+
+  ["Catalan Opening", "d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O"],
+
+  ["King's Indian Defense", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O"],
+
+  ["King's Indian Samisch", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O"],
+
+  ["Grunfeld Defense", "d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3"],
+
+  ["Nimzo-Indian Defense", "d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5"],
+
+  ["Queen's Indian Defense", "d4 Nf6 c4 e6 Nf3 b6 g3 Ba6 b3 Bb4"],
+
+  ["Dutch Defense", "d4 f5 g3 Nf6 Bg2 e6 c4 d5 Nf3 c6"],
+
+  ["Dutch Leningrad", "d4 f5 g3 Nf6 Bg2 g6 c4 Bg7 Nf3 O-O"],
+
+  ["Benoni Defense", "d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6"],
+
+  ["Benko Gambit", "d4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 Bxa6"],
+
+  ["London System", "d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6"],
+
+  ["Colle System", "d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6"],
+
+  ["Torre Attack", "d4 Nf6 Nf3 e6 Bg5 c5 e3 Qb6 Nbd2 Qxb2"],
+
+  ["English Opening", "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Nxd5"],
+
+  ["Reti Opening", "Nf3 d5 g3 Nf6 Bg2 e6 O-O Be7 c4 O-O"],
+
+  ["King's Gambit", "e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 Nf6"],
+
+  ["Vienna Game", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Nc6"],
+
+  ["Scotch Game", "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6"],
+
+  ["Four Knights Game", "e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bb4 O-O O-O"],
+
+  ["Petrov Defense", "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5"],
+
+  ["Scandinavian Defense", "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6"],
+
+  ["Alekhine Defense", "e4 Nf6 e5 Nd5 d4 d6 Nf3 dxe5 Nxe5 c6"],
+
+  ["Pirc Defense", "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Bc4 O-O"],
+
+  ["Modern Defense", "e4 g6 d4 Bg7 Nc3 d6 Nf3 Nf6 Bc4 O-O"],
+
+  ["Evans Gambit", "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5"],
+
+  ["Two Knights Defense", "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O"],
+
+  ["Philidor Defense", "e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7 Bc4 Be7"],
+
+  ["Bird Opening", "f4 d5 Nf3 Nf6 e3 e6 b3 c5 Bb5 Bd7"],
+
+  ["Larsen Opening", "b3 e5 Bb2 Nc6 e3 d5 Bb5 Bd6 Nf3 Qe7"],
+
+  ["Polish Opening", "b4 d5 Bb2 Qd6 b5 Qb6 a3 Nf6 Nf3 e5"],
+
+  ["Grob Opening", "g4 d5 Bg2 Bxg4 c4 c6 Qb3 e6 cxd5 Qxd5"],
+
+  ["Spanish Exchange", "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O f6"]
+
+];
+
+// -----------------------------
+// NORMALIZE SAN
+// -----------------------------
+
+function normalizeSAN(move) {
+
+  return move.replace(/[+#?!]+$/g,'');
+
+}
+
+// -----------------------------
+// IDENTIFY OPENING
+// -----------------------------
+
+function identifyOpening(moves) {
+
+  const normalizedMoves = moves.map(normalizeSAN);
+
+  for(const [name,pattern] of OPENING_DATABASE) {
+
+    const referenceMoves = pattern
+      .split(/\s+/)
+      .map(normalizeSAN);
+
+    if(normalizedMoves.length < referenceMoves.length) {
+      continue;
+    }
+
+    const matches = referenceMoves.every(
+      (move,index) => normalizedMoves[index] === move
+    );
+
+    if(matches) {
+      return name;
+    }
+
+  }
+
+  return 'Others';
+
 }
 
 // -----------------------------
@@ -401,6 +545,7 @@ function parseMoves(pgn) {
 
   return chess.history({verbose:true})
     .map(move=>move.san);
+
 }
 
 // -----------------------------
@@ -454,8 +599,11 @@ function getStatistics(root) {
     }
 
     for(const child of node.children.values()) {
+
       moves++;
+
       walk(child);
+
     }
 
   }
@@ -621,8 +769,11 @@ function uniqueFilename(name,used) {
   let count = 2;
 
   while(used.has(filename.toLowerCase())) {
+
     filename = base+'_'+count+'.pgn';
+
     count++;
+
   }
 
   used.add(filename.toLowerCase());
@@ -642,8 +793,11 @@ function buildTree() {
     const chunks = splitGames($('input').value);
 
     if(!chunks.length) {
+
       setStatus('Please paste PGN games first.',true);
+
       return;
+
     }
 
     const allGames = [];
@@ -665,13 +819,15 @@ function buildTree() {
       try {
 
         const headers = getHeaders(pgn);
+
         const moves = parseMoves(pgn);
 
         if(!moves.length) {
           throw new Error('No moves found');
         }
 
-        const opening = getOpeningName(headers.Event);
+        // Identify from actual moves, not Event header
+        const opening = identifyOpening(moves);
 
         const result = headers.Result || '*';
 
@@ -694,18 +850,26 @@ function buildTree() {
         let resultName = null;
 
         if(result==='1-0') {
+
           whiteWins++;
+
           resultName='White Wins';
+
         }
         else if(result==='0-1') {
+
           blackWins++;
+
           resultName='Black Wins';
+
         }
         else if(result==='1/2-1/2') {
+
           resultName='Draw Games';
+
         }
 
-        // Result-wise grouping by opening
+        // Result-wise grouping
         if(resultName) {
 
           const resultMap = resultGroups[resultName];
@@ -715,11 +879,13 @@ function buildTree() {
           }
 
           resultMap.get(opening).push(game);
+
         }
 
       } catch(error) {
 
         failed++;
+
         console.warn('Game '+(index+1),error);
 
       }
@@ -727,8 +893,11 @@ function buildTree() {
     });
 
     if(!allGames.length) {
+
       setStatus('No valid PGN games found.',true);
+
       return;
+
     }
 
     // -------------------------
@@ -749,6 +918,7 @@ function buildTree() {
     // -------------------------
 
     openingFiles = {};
+    openingFileNames = {};
     resultFiles = {};
     zipFiles = {};
 
@@ -759,6 +929,8 @@ function buildTree() {
       const filename = uniqueFilename(opening,usedNames);
 
       const merged = createMergedPGN(opening,games);
+
+      openingFileNames[opening] = filename;
 
       openingFiles[filename] = merged.pgn;
 
@@ -805,10 +977,15 @@ function buildTree() {
     );
 
     $('games').textContent = allGames.length;
+
     $('moves').textContent = stats.moves;
+
     $('branches').textContent = stats.branches;
+
     $('openings').textContent = openingGroups.size;
+
     $('whiteWins').textContent = whiteWins;
+
     $('blackWins').textContent = blackWins;
 
     // -------------------------
@@ -816,21 +993,25 @@ function buildTree() {
     // -------------------------
 
     renderOpeningList(openingGroups);
+
     renderResultList();
 
     $('download').disabled = false;
+
     $('copy').disabled = false;
+
     $('downloadZip').disabled = false;
 
     setStatus(
       allGames.length+' games merged successfully. '+
-      openingGroups.size+' openings found.'+
+      openingGroups.size+' opening groups found.'+
       (failed?' '+failed+' games skipped.':'')
     );
 
   } catch(error) {
 
     console.error(error);
+
     setStatus('Error: '+error.message,true);
 
   }
@@ -846,7 +1027,9 @@ function createTreeFromGames(games) {
   const root = createNode();
 
   games.forEach(game=>{
+
     insertGame(root,game.moves);
+
   });
 
   return root;
@@ -860,41 +1043,53 @@ function createTreeFromGames(games) {
 function renderOpeningList(groups) {
 
   const container = $('openingList');
+
   container.replaceChildren();
 
   for(const [opening,games] of groups) {
 
-    const filename = Object.keys(openingFiles).find(
-      file => file === safeFilename(opening)+'.pgn'
-    );
+    const filename = openingFileNames[opening];
 
     const item = document.createElement('div');
+
     item.className = 'opening-item';
 
     const row = document.createElement('div');
+
     row.className = 'opening-info';
 
     const info = document.createElement('div');
 
     const title = document.createElement('strong');
+
     title.textContent = opening;
 
     const count = document.createElement('div');
+
     count.className = 'opening-count';
+
     count.textContent = games.length+' games merged';
 
     info.append(title,count);
 
     const button = document.createElement('button');
+
     button.className = 'green';
+
     button.textContent = 'Download PGN';
 
     button.addEventListener('click',()=>{
-      if(filename) downloadPGN(filename,openingFiles[filename]);
+
+      if(filename) {
+        downloadPGN(filename,openingFiles[filename]);
+      }
+
     });
 
     row.append(info,button);
+
     item.append(row);
+
     container.append(item);
 
   }
@@ -908,6 +1103,7 @@ function renderOpeningList(groups) {
 function renderResultList() {
 
   const container = $('resultList');
+
   container.replaceChildren();
 
   const folders = {
@@ -919,7 +1115,9 @@ function renderResultList() {
   for(const [folder,label] of Object.entries(folders)) {
 
     const heading = document.createElement('div');
+
     heading.className = 'section-label';
+
     heading.textContent = label;
 
     container.append(heading);
@@ -930,11 +1128,15 @@ function renderResultList() {
     if(!matching.length) {
 
       const empty = document.createElement('p');
+
       empty.className = 'subtitle';
+
       empty.textContent = 'No games found.';
+
       container.append(empty);
 
       continue;
+
     }
 
     for(const [path,content] of matching) {
@@ -942,24 +1144,33 @@ function renderResultList() {
       const filename = path.split('/').pop();
 
       const item = document.createElement('div');
+
       item.className = 'opening-item';
 
       const row = document.createElement('div');
+
       row.className = 'opening-info';
 
       const title = document.createElement('strong');
+
       title.textContent = filename.replace(/\.pgn$/i,'');
 
       const button = document.createElement('button');
+
       button.className = 'secondary';
+
       button.textContent = 'Download';
 
       button.addEventListener('click',()=>{
+
         downloadPGN(filename,content);
+
       });
 
       row.append(title,button);
+
       item.append(row);
+
       container.append(item);
 
     }
@@ -984,10 +1195,13 @@ function downloadPGN(filename,content) {
   const a = document.createElement('a');
 
   a.href = url;
+
   a.download = filename;
 
   document.body.appendChild(a);
+
   a.click();
+
   a.remove();
 
   setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -1021,6 +1235,7 @@ async function copyPGN() {
   } catch(error) {
 
     $('output').select();
+
     document.execCommand('copy');
 
     setStatus('PGN copied.');
@@ -1038,14 +1253,22 @@ async function downloadAllZIP() {
   try {
 
     if(typeof JSZip === 'undefined') {
-      setStatus('ZIP library not loaded. Individual downloads are available.',true);
+
+      setStatus(
+        'ZIP library not loaded. Individual downloads are available.',
+        true
+      );
+
       return;
+
     }
 
     const zip = new JSZip();
 
     for(const [path,content] of Object.entries(zipFiles)) {
+
       zip.file(path,content);
+
     }
 
     const blob = await zip.generateAsync({type:'blob'});
@@ -1055,10 +1278,13 @@ async function downloadAllZIP() {
     const a = document.createElement('a');
 
     a.href = url;
+
     a.download = 'Chess_Repertoires.zip';
 
     document.body.appendChild(a);
+
     a.click();
+
     a.remove();
 
     setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -1116,26 +1342,41 @@ $('downloadZip').addEventListener('click',downloadAllZIP);
 $('clear').addEventListener('click',()=>{
 
   $('input').value='';
+
   $('output').value='';
+
   $('file').value='';
 
   $('games').textContent='0';
+
   $('moves').textContent='0';
+
   $('branches').textContent='0';
+
   $('openings').textContent='0';
+
   $('whiteWins').textContent='0';
+
   $('blackWins').textContent='0';
 
   $('openingList').replaceChildren();
+
   $('resultList').replaceChildren();
 
   $('download').disabled=true;
+
   $('copy').disabled=true;
+
   $('downloadZip').disabled=true;
 
   finalPGN='';
+
   openingFiles={};
+
+  openingFileNames={};
+
   resultFiles={};
+
   zipFiles={};
 
   setStatus('Ready. Paste your PGN games.');
