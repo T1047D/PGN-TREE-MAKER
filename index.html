@@ -1,0 +1,603 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>PGN Tree Maker</title>
+
+<style>
+:root {
+  --bg:#0b1220;
+  --card:#131e2e;
+  --input:#09111d;
+  --border:#293950;
+  --text:#edf3fb;
+  --muted:#9aabc0;
+  --accent:#f4c84a;
+  --green:#55c69a;
+  --red:#ff7777;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+header {
+  padding:22px 16px;
+  background:#101a2a;
+  border-bottom:1px solid var(--border);
+}
+
+.container {
+  max-width:950px;
+  margin:auto;
+  padding:16px;
+}
+
+h1 {margin:0;font-size:24px}
+h2 {font-size:17px;margin-top:0}
+
+.subtitle {
+  color:var(--muted);
+  margin-top:7px;
+  font-size:13px;
+}
+
+.panel {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:16px;
+}
+
+textarea {
+  width:100%;
+  min-height:260px;
+  resize:vertical;
+  padding:13px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--input);
+  color:var(--text);
+  font-family:monospace;
+  font-size:13px;
+  line-height:1.6;
+  outline:none;
+}
+
+textarea:focus {
+  border-color:var(--accent);
+}
+
+button,.upload {
+  border:0;
+  padding:11px 15px;
+  border-radius:9px;
+  background:var(--accent);
+  color:#151515;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:14px;
+}
+
+.secondary {
+  background:#233249;
+  color:white;
+}
+
+.actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-top:12px;
+}
+
+.upload input {display:none}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.stat {
+  background:#1c2a40;
+  border-radius:10px;
+  padding:12px;
+}
+
+.stat strong {
+  display:block;
+  font-size:23px;
+}
+
+.stat span {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.status {
+  color:var(--muted);
+  font-size:13px;
+  margin-top:12px;
+  overflow-wrap:anywhere;
+}
+
+.status.error {color:var(--red)}
+.status.success {color:var(--green)}
+
+button:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:20px;
+}
+
+@media(max-width:550px) {
+  h1 {font-size:21px}
+  .container {padding:11px}
+  .panel {padding:13px}
+  .stats {gap:6px}
+  .stat {padding:9px}
+  .stat strong {font-size:19px}
+  button,.upload {font-size:13px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="container">
+    <h1>♟ PGN Tree Maker</h1>
+    <div class="subtitle">
+      Merge multiple chess games into one variation tree.
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+<section class="panel">
+
+<h2>01. Input PGN Games</h2>
+
+<textarea id="input" placeholder="Paste multiple PGN games here..."></textarea>
+
+<div class="actions">
+
+<label class="upload">
+Import PGN
+<input type="file" id="file" accept=".pgn,.txt">
+</label>
+
+<button id="build">Build Tree</button>
+
+<button class="secondary" id="clear">Clear</button>
+
+</div>
+
+<div id="status" class="status">
+Ready. Paste your PGN games.
+</div>
+
+</section>
+
+<section class="panel">
+
+<h2>02. Tree Statistics</h2>
+
+<div class="stats">
+
+<div class="stat">
+<strong id="games">0</strong>
+<span>Games</span>
+</div>
+
+<div class="stat">
+<strong id="moves">0</strong>
+<span>Move Nodes</span>
+</div>
+
+<div class="stat">
+<strong id="branches">0</strong>
+<span>Branches</span>
+</div>
+
+</div>
+
+<h2>03. Merged PGN</h2>
+
+<textarea id="output" readonly placeholder="Your PGN tree will appear here..."></textarea>
+
+<div class="actions">
+
+<button id="download" disabled>
+Download PGN
+</button>
+
+<button class="secondary" id="copy" disabled>
+Copy PGN
+</button>
+
+</div>
+
+</section>
+
+</main>
+
+<footer>
+PGN Tree Maker · Free · Browser-based
+</footer>
+
+<script type="module">
+
+import { Chess } from
+'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
+
+const $ = id => document.getElementById(id);
+
+let finalPGN = '';
+
+function setStatus(message,error=false) {
+  $('status').textContent = message;
+  $('status').className =
+    'status ' + (error ? 'error' : 'success');
+}
+
+// Split multiple PGN games
+function splitGames(text) {
+
+  const cleaned = text.replace(/\r/g,'').trim();
+
+  if(!cleaned) return [];
+
+  return cleaned
+    .split(/(?=^\s*\[Event\s)/m)
+    .map(x=>x.trim())
+    .filter(Boolean);
+}
+
+// Extract PGN headers
+function getHeaders(pgn) {
+
+  const headers = {};
+
+  for(const match of pgn.matchAll(
+    /^\s*\[([A-Za-z0-9_]+)\s+"(.*)"\]\s*$/gm
+  )) {
+    headers[match[1]] = match[2];
+  }
+
+  return headers;
+}
+
+// Parse moves using chess.js
+function parseMoves(pgn) {
+
+  const chess = new Chess();
+
+  chess.loadPgn(pgn,{strict:false});
+
+  return chess.history({verbose:true})
+    .map(move=>move.san);
+}
+
+// Create tree node
+function createNode() {
+
+  return {
+    children:new Map(),
+    terminal:0
+  };
+
+}
+
+// Insert game into tree
+function insertGame(root,moves) {
+
+  let current = root;
+
+  for(const move of moves) {
+
+    if(!current.children.has(move)) {
+      current.children.set(move,createNode());
+    }
+
+    current = current.children.get(move);
+
+  }
+
+  current.terminal++;
+
+}
+
+// Count nodes and branches
+function getStatistics(root) {
+
+  let moves = 0;
+  let branches = 0;
+
+  function walk(node) {
+
+    if(node.children.size > 1) {
+      branches++;
+    }
+
+    for(const child of node.children.values()) {
+
+      moves++;
+      walk(child);
+
+    }
+
+  }
+
+  walk(root);
+
+  return {moves,branches};
+
+}
+
+// Convert tree to PGN variations
+function renderTree(root,ply=0) {
+
+  const entries = [...root.children.entries()];
+
+  if(!entries.length) return '';
+
+  const [mainMove,mainNode] = entries[0];
+
+  function moveNumber(move,position) {
+
+    const number = Math.floor(position/2)+1;
+
+    return position%2===0
+      ? `${number}. ${move}`
+      : `${number}... ${move}`;
+
+  }
+
+  let output = '';
+
+  // Alternative branches
+  for(let i=1;i<entries.length;i++) {
+
+    const [alternative,alternativeNode] = entries[i];
+
+    const continuation =
+      renderTree(alternativeNode,ply+1);
+
+    output += '(' +
+      moveNumber(alternative,ply) +
+      (continuation ? ' '+continuation : '') +
+      ') ';
+
+  }
+
+  // Main line
+  output += moveNumber(mainMove,ply);
+
+  const continuation = renderTree(mainNode,ply+1);
+
+  if(continuation) {
+    output += ' '+continuation;
+  }
+
+  return output.trim();
+
+}
+
+// Wrap PGN lines
+function wrapPGN(text) {
+
+  const tokens = text.split(/\s+/);
+
+  let lines = [];
+  let line = '';
+
+  for(const token of tokens) {
+
+    if((line+' '+token).trim().length>78) {
+
+      lines.push(line);
+      line = token;
+
+    } else {
+
+      line += (line?' ':'')+token;
+
+    }
+
+  }
+
+  if(line) lines.push(line);
+
+  return lines.join('\n');
+
+}
+
+// Main builder
+function buildTree() {
+
+  const chunks = splitGames($('input').value);
+
+  if(!chunks.length) {
+    setStatus('Please paste PGN games first.',true);
+    return;
+  }
+
+  const root = createNode();
+
+  let valid = 0;
+  let failed = 0;
+  const ecoSet = new Set();
+
+  chunks.forEach((pgn,index)=>{
+
+    try {
+
+      const headers = getHeaders(pgn);
+      const moves = parseMoves(pgn);
+
+      if(!moves.length) {
+        throw new Error('No moves');
+      }
+
+      insertGame(root,moves);
+      valid++;
+
+      if(headers.ECO) {
+        ecoSet.add(headers.ECO);
+      }
+
+    } catch(error) {
+
+      failed++;
+      console.warn('Game '+(index+1),error);
+
+    }
+
+  });
+
+  if(!valid) {
+    setStatus('No valid PGN games found.',true);
+    return;
+  }
+
+  const stats = getStatistics(root);
+
+  const headers = [
+    '[Event "Merged Opening Tree"]',
+    '[Site "?"]',
+    '[Date "????.??.??"]',
+    '[Round "?"]',
+    '[White "Multiple"]',
+    '[Black "Multiple"]',
+    '[Result "*"]'
+  ];
+
+  if(ecoSet.size===1) {
+    headers.push(`[ECO "${[...ecoSet][0]}"]`);
+  }
+
+  const moves = renderTree(root);
+
+  finalPGN =
+    headers.join('\n')+
+    '\n\n'+
+    wrapPGN(moves)+
+    ' *\n';
+
+  $('output').value = finalPGN;
+
+  $('games').textContent = valid;
+  $('moves').textContent = stats.moves;
+  $('branches').textContent = stats.branches;
+
+  $('download').disabled = false;
+  $('copy').disabled = false;
+
+  setStatus(
+    valid+' games merged successfully.'+
+    (failed?' '+failed+' games skipped.':'')
+  );
+
+}
+
+// Download PGN
+function downloadPGN() {
+
+  const blob = new Blob(
+    [finalPGN],
+    {type:'application/x-chess-pgn'}
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement('a');
+
+  a.href = url;
+  a.download = 'merged-opening-tree.pgn';
+
+  a.click();
+
+  URL.revokeObjectURL(url);
+
+}
+
+// Copy PGN
+async function copyPGN() {
+
+  try {
+
+    await navigator.clipboard.writeText(finalPGN);
+    setStatus('PGN copied successfully.');
+
+  } catch(error) {
+
+    $('output').select();
+    document.execCommand('copy');
+
+    setStatus('PGN selected for copying.');
+
+  }
+
+}
+
+// Import file
+$('file').addEventListener('change',async event=>{
+
+  const file = event.target.files[0];
+
+  if(!file) return;
+
+  $('input').value = await file.text();
+
+  setStatus(file.name+' imported successfully.');
+
+});
+
+// Buttons
+$('build').addEventListener('click',buildTree);
+
+$('download').addEventListener('click',downloadPGN);
+
+$('copy').addEventListener('click',copyPGN);
+
+$('clear').addEventListener('click',()=>{
+
+  $('input').value='';
+  $('output').value='';
+
+  $('games').textContent='0';
+  $('moves').textContent='0';
+  $('branches').textContent='0';
+
+  $('download').disabled=true;
+  $('copy').disabled=true;
+
+  finalPGN='';
+
+  setStatus('Ready for new games.');
+
+});
+
+</script>
+
+</body>
+</html>
