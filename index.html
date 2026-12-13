@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
+
 <title>PGN Tree Maker</title>
 
 <style>
@@ -20,7 +21,9 @@
   --red:#ff7777;
 }
 
-* {box-sizing:border-box}
+* {
+  box-sizing:border-box;
+}
 
 body {
   margin:0;
@@ -36,13 +39,20 @@ header {
 }
 
 .container {
-  max-width:950px;
+  max-width:1000px;
   margin:auto;
   padding:16px;
 }
 
-h1 {margin:0;font-size:24px}
-h2 {font-size:17px;margin-top:0}
+h1 {
+  margin:0;
+  font-size:25px;
+}
+
+h2 {
+  font-size:17px;
+  margin:0 0 14px;
+}
 
 .subtitle {
   color:var(--muted);
@@ -77,7 +87,8 @@ textarea:focus {
   border-color:var(--accent);
 }
 
-button,.upload {
+button,
+.upload {
   border:0;
   padding:11px 15px;
   border-radius:9px;
@@ -93,6 +104,11 @@ button,.upload {
   color:white;
 }
 
+button:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
 .actions {
   display:flex;
   flex-wrap:wrap;
@@ -100,13 +116,15 @@ button,.upload {
   margin-top:12px;
 }
 
-.upload input {display:none}
+.upload input {
+  display:none;
+}
 
 .stats {
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(4,1fr);
   gap:10px;
-  margin-bottom:15px;
+  margin-bottom:16px;
 }
 
 .stat {
@@ -132,12 +150,52 @@ button,.upload {
   overflow-wrap:anywhere;
 }
 
-.status.error {color:var(--red)}
-.status.success {color:var(--green)}
+.status.error {
+  color:var(--red);
+}
 
-button:disabled {
-  opacity:.4;
-  cursor:not-allowed;
+.status.success {
+  color:var(--green);
+}
+
+#downloads {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-top:15px;
+}
+
+.download-group {
+  background:#1c2a40;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px;
+}
+
+.download-group h3 {
+  font-size:14px;
+  margin:0 0 9px;
+}
+
+.download-item {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:9px 0;
+  border-top:1px solid var(--border);
+  font-size:13px;
+}
+
+.download-item button {
+  padding:7px 11px;
+  font-size:12px;
+  flex-shrink:0;
+}
+
+.badge {
+  color:var(--muted);
+  font-size:11px;
 }
 
 footer {
@@ -147,14 +205,30 @@ footer {
   padding:20px;
 }
 
-@media(max-width:550px) {
-  h1 {font-size:21px}
-  .container {padding:11px}
-  .panel {padding:13px}
-  .stats {gap:6px}
-  .stat {padding:9px}
-  .stat strong {font-size:19px}
-  button,.upload {font-size:13px}
+@media(max-width:650px) {
+  .container {
+    padding:11px;
+  }
+
+  .panel {
+    padding:13px;
+  }
+
+  h1 {
+    font-size:21px;
+  }
+
+  .stats {
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .stat strong {
+    font-size:20px;
+  }
+
+  button,.upload {
+    font-size:13px;
+  }
 }
 </style>
 </head>
@@ -165,29 +239,43 @@ footer {
   <div class="container">
     <h1>♟ PGN Tree Maker</h1>
     <div class="subtitle">
-      Merge multiple chess games into one variation tree.
+      Merge chess games into opening repertoires and variation trees.
     </div>
   </div>
 </header>
 
 <main class="container">
 
+<!-- INPUT -->
+
 <section class="panel">
 
-<h2>01. Input PGN Games</h2>
+<h2>01. Import PGN Games</h2>
 
-<textarea id="input" placeholder="Paste multiple PGN games here..."></textarea>
+<textarea
+  id="input"
+  spellcheck="false"
+  placeholder="Paste multiple PGN games here..."
+></textarea>
 
 <div class="actions">
 
 <label class="upload">
-Import PGN
-<input type="file" id="file" accept=".pgn,.txt">
+Import PGN / TXT
+<input
+  type="file"
+  id="file"
+  accept=".pgn,.txt"
+>
 </label>
 
-<button id="build">Build Tree</button>
+<button id="build">
+Build Repertoires
+</button>
 
-<button class="secondary" id="clear">Clear</button>
+<button id="clear" class="secondary">
+Clear
+</button>
 
 </div>
 
@@ -197,15 +285,41 @@ Ready. Paste your PGN games.
 
 </section>
 
+<!-- STATISTICS -->
+
 <section class="panel">
 
-<h2>02. Tree Statistics</h2>
+<h2>02. Statistics</h2>
 
 <div class="stats">
 
 <div class="stat">
 <strong id="games">0</strong>
-<span>Games</span>
+<span>Total Games</span>
+</div>
+
+<div class="stat">
+<strong id="whiteWins">0</strong>
+<span>White Wins</span>
+</div>
+
+<div class="stat">
+<strong id="blackWins">0</strong>
+<span>Black Wins</span>
+</div>
+
+<div class="stat">
+<strong id="draws">0</strong>
+<span>Draws</span>
+</div>
+
+</div>
+
+<div class="stats">
+
+<div class="stat">
+<strong id="openings">0</strong>
+<span>Opening Groups</span>
 </div>
 
 <div class="stat">
@@ -215,23 +329,60 @@ Ready. Paste your PGN games.
 
 <div class="stat">
 <strong id="branches">0</strong>
-<span>Branches</span>
+<span>Variation Branches</span>
+</div>
+
+<div class="stat">
+<strong id="skipped">0</strong>
+<span>Skipped Games</span>
 </div>
 
 </div>
 
-<h2>03. Merged PGN</h2>
+</section>
 
-<textarea id="output" readonly placeholder="Your PGN tree will appear here..."></textarea>
+<!-- EXPORT -->
+
+<section class="panel">
+
+<h2>03. Export Repertoires</h2>
+
+<p class="subtitle">
+Download separate result files and opening-wise repertoires.
+</p>
 
 <div class="actions">
 
-<button id="download" disabled>
-Download PGN
+<button id="downloadZip" disabled>
+Download All ZIP
 </button>
 
-<button class="secondary" id="copy" disabled>
-Copy PGN
+<button id="downloadComplete" class="secondary" disabled>
+Complete PGN
+</button>
+
+</div>
+
+<div id="downloads"></div>
+
+</section>
+
+<!-- PREVIEW -->
+
+<section class="panel">
+
+<h2>04. PGN Preview</h2>
+
+<textarea
+  id="output"
+  readonly
+  placeholder="Merged PGN preview will appear here..."
+></textarea>
+
+<div class="actions">
+
+<button id="copy" class="secondary" disabled>
+Copy Preview
 </button>
 
 </div>
@@ -244,25 +395,42 @@ Copy PGN
 PGN Tree Maker · Free · Browser-based
 </footer>
 
+
 <script type="module">
 
 import { Chess } from
 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 
+import JSZip from
+'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
+
+
 const $ = id => document.getElementById(id);
 
-let finalPGN = '';
+let exportFiles = [];
+let completePGN = '';
+let previewPGN = '';
+
+
+// STATUS
 
 function setStatus(message,error=false) {
+
   $('status').textContent = message;
+
   $('status').className =
     'status ' + (error ? 'error' : 'success');
+
 }
 
-// Split multiple PGN games
+
+// SPLIT GAMES
+
 function splitGames(text) {
 
-  const cleaned = text.replace(/\r/g,'').trim();
+  const cleaned = text
+    .replace(/\r/g,'')
+    .trim();
 
   if(!cleaned) return [];
 
@@ -270,9 +438,12 @@ function splitGames(text) {
     .split(/(?=^\s*\[Event\s)/m)
     .map(x=>x.trim())
     .filter(Boolean);
+
 }
 
-// Extract PGN headers
+
+// READ HEADERS
+
 function getHeaders(pgn) {
 
   const headers = {};
@@ -280,24 +451,35 @@ function getHeaders(pgn) {
   for(const match of pgn.matchAll(
     /^\s*\[([A-Za-z0-9_]+)\s+"(.*)"\]\s*$/gm
   )) {
+
     headers[match[1]] = match[2];
+
   }
 
   return headers;
+
 }
 
-// Parse moves using chess.js
+
+// PARSE MOVES
+
 function parseMoves(pgn) {
 
   const chess = new Chess();
 
-  chess.loadPgn(pgn,{strict:false});
+  chess.loadPgn(pgn,{
+    strict:false
+  });
 
-  return chess.history({verbose:true})
-    .map(move=>move.san);
+  return chess.history({
+    verbose:true
+  }).map(move=>move.san);
+
 }
 
-// Create tree node
+
+// CREATE TREE NODE
+
 function createNode() {
 
   return {
@@ -307,7 +489,9 @@ function createNode() {
 
 }
 
-// Insert game into tree
+
+// INSERT GAME
+
 function insertGame(root,moves) {
 
   let current = root;
@@ -315,7 +499,12 @@ function insertGame(root,moves) {
   for(const move of moves) {
 
     if(!current.children.has(move)) {
-      current.children.set(move,createNode());
+
+      current.children.set(
+        move,
+        createNode()
+      );
+
     }
 
     current = current.children.get(move);
@@ -326,7 +515,9 @@ function insertGame(root,moves) {
 
 }
 
-// Count nodes and branches
+
+// STATISTICS
+
 function getStatistics(root) {
 
   let moves = 0;
@@ -341,6 +532,7 @@ function getStatistics(root) {
     for(const child of node.children.values()) {
 
       moves++;
+
       walk(child);
 
     }
@@ -349,50 +541,60 @@ function getStatistics(root) {
 
   walk(root);
 
-  return {moves,branches};
+  return {
+    moves,
+    branches
+  };
 
 }
 
-// Convert tree to PGN variations
+
+// RENDER TREE
+
 function renderTree(root,ply=0) {
 
-  const entries = [...root.children.entries()];
+  const entries = [
+    ...root.children.entries()
+  ];
 
   if(!entries.length) return '';
 
-  const [mainMove,mainNode] = entries[0];
-
   function moveNumber(move,position) {
 
-    const number = Math.floor(position/2)+1;
+    const n = Math.floor(position/2)+1;
 
     return position%2===0
-      ? `${number}. ${move}`
-      : `${number}... ${move}`;
+      ? `${n}. ${move}`
+      : `${n}... ${move}`;
 
   }
 
+  const [mainMove,mainNode] = entries[0];
+
   let output = '';
 
-  // Alternative branches
+  // ALTERNATIVE VARIATIONS
+
   for(let i=1;i<entries.length;i++) {
 
-    const [alternative,alternativeNode] = entries[i];
+    const [altMove,altNode] = entries[i];
 
     const continuation =
-      renderTree(alternativeNode,ply+1);
+      renderTree(altNode,ply+1);
 
-    output += '(' +
-      moveNumber(alternative,ply) +
-      (continuation ? ' '+continuation : '') +
+    output += '('+
+      moveNumber(altMove,ply)+
+      (continuation ? ' '+continuation : '')+
       ') ';
 
   }
 
-  // Main line
+  // MAIN LINE
+
   output += moveNumber(mainMove,ply);
 
-  const continuation = renderTree(mainNode,ply+1);
+  const continuation =
+    renderTree(mainNode,ply+1);
 
   if(continuation) {
     output += ' '+continuation;
@@ -402,7 +604,9 @@ function renderTree(root,ply=0) {
 
 }
 
-// Wrap PGN lines
+
+// WRAP PGN
+
 function wrapPGN(text) {
 
   const tokens = text.split(/\s+/);
@@ -412,14 +616,14 @@ function wrapPGN(text) {
 
   for(const token of tokens) {
 
-    if((line+' '+token).trim().length>78) {
+    if((line+' '+token).trim().length > 78) {
 
       lines.push(line);
       line = token;
 
     } else {
 
-      line += (line?' ':'')+token;
+      line += (line ? ' ' : '')+token;
 
     }
 
@@ -431,100 +635,70 @@ function wrapPGN(text) {
 
 }
 
-// Main builder
-function buildTree() {
 
-  const chunks = splitGames($('input').value);
+// GENERATE PGN
 
-  if(!chunks.length) {
-    setStatus('Please paste PGN games first.',true);
-    return;
-  }
+function makeTreePGN(games,title,eco=null) {
+
+  if(!games.length) return '';
 
   const root = createNode();
 
-  let valid = 0;
-  let failed = 0;
-  const ecoSet = new Set();
+  for(const game of games) {
 
-  chunks.forEach((pgn,index)=>{
+    insertGame(root,game.moves);
 
-    try {
-
-      const headers = getHeaders(pgn);
-      const moves = parseMoves(pgn);
-
-      if(!moves.length) {
-        throw new Error('No moves');
-      }
-
-      insertGame(root,moves);
-      valid++;
-
-      if(headers.ECO) {
-        ecoSet.add(headers.ECO);
-      }
-
-    } catch(error) {
-
-      failed++;
-      console.warn('Game '+(index+1),error);
-
-    }
-
-  });
-
-  if(!valid) {
-    setStatus('No valid PGN games found.',true);
-    return;
   }
 
-  const stats = getStatistics(root);
-
   const headers = [
-    '[Event "Merged Opening Tree"]',
+
+    `[Event "${title}"]`,
     '[Site "?"]',
     '[Date "????.??.??"]',
     '[Round "?"]',
     '[White "Multiple"]',
     '[Black "Multiple"]',
     '[Result "*"]'
+
   ];
 
-  if(ecoSet.size===1) {
-    headers.push(`[ECO "${[...ecoSet][0]}"]`);
+  if(eco && eco !== 'Unknown_ECO') {
+
+    headers.push(`[ECO "${eco}"]`);
+
   }
 
   const moves = renderTree(root);
 
-  finalPGN =
-    headers.join('\n')+
+  return headers.join('\n')+
     '\n\n'+
     wrapPGN(moves)+
     ' *\n';
 
-  $('output').value = finalPGN;
+}
 
-  $('games').textContent = valid;
-  $('moves').textContent = stats.moves;
-  $('branches').textContent = stats.branches;
 
-  $('download').disabled = false;
-  $('copy').disabled = false;
+// CREATE EXPORT FILE
 
-  setStatus(
-    valid+' games merged successfully.'+
-    (failed?' '+failed+' games skipped.':'')
-  );
+function addExportFile(name,content) {
+
+  exportFiles.push({
+    name,
+    content
+  });
 
 }
 
-// Download PGN
-function downloadPGN() {
+
+// DOWNLOAD SINGLE FILE
+
+function downloadSingle(name,content) {
 
   const blob = new Blob(
-    [finalPGN],
-    {type:'application/x-chess-pgn'}
+    [content],
+    {
+      type:'application/x-chess-pgn;charset=utf-8'
+    }
   );
 
   const url = URL.createObjectURL(blob);
@@ -532,34 +706,400 @@ function downloadPGN() {
   const a = document.createElement('a');
 
   a.href = url;
-  a.download = 'merged-opening-tree.pgn';
+  a.download = name;
 
   a.click();
 
-  URL.revokeObjectURL(url);
+  setTimeout(()=>{
+    URL.revokeObjectURL(url);
+  },1000);
 
 }
 
-// Copy PGN
-async function copyPGN() {
 
-  try {
+// DOWNLOAD ZIP
 
-    await navigator.clipboard.writeText(finalPGN);
-    setStatus('PGN copied successfully.');
+async function downloadZIP() {
 
-  } catch(error) {
+  if(!exportFiles.length) return;
 
-    $('output').select();
-    document.execCommand('copy');
+  const zip = new JSZip();
 
-    setStatus('PGN selected for copying.');
+  for(const file of exportFiles) {
+
+    zip.file(file.name,file.content);
 
   }
 
+  const blob = await zip.generateAsync({
+
+    type:'blob',
+
+    compression:'DEFLATE',
+
+    compressionOptions:{
+      level:6
+    }
+
+  });
+
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement('a');
+
+  a.href = url;
+  a.download = 'PGN_Tree_Maker.zip';
+
+  a.click();
+
+  setTimeout(()=>{
+    URL.revokeObjectURL(url);
+  },1000);
+
 }
 
-// Import file
+
+// CREATE DOWNLOAD SECTION
+
+function createDownloadSection(title,files) {
+
+  if(!files.length) return;
+
+  const container = document.createElement('div');
+
+  container.className = 'download-group';
+
+  const heading = document.createElement('h3');
+
+  heading.textContent = title;
+
+  container.appendChild(heading);
+
+  files.forEach(file=>{
+
+    const row = document.createElement('div');
+
+    row.className = 'download-item';
+
+    const info = document.createElement('div');
+
+    info.textContent = file.name;
+
+    const button = document.createElement('button');
+
+    button.textContent = 'Download';
+
+    button.addEventListener('click',()=>{
+
+      downloadSingle(
+        file.name.split('/').pop(),
+        file.content
+      );
+
+    });
+
+    row.appendChild(info);
+    row.appendChild(button);
+
+    container.appendChild(row);
+
+  });
+
+  $('downloads').appendChild(container);
+
+}
+
+
+// MAIN PROCESSOR
+
+function buildRepertoires() {
+
+  const chunks = splitGames(
+    $('input').value
+  );
+
+  if(!chunks.length) {
+
+    setStatus(
+      'Please paste PGN games first.',
+      true
+    );
+
+    return;
+
+  }
+
+  const allGames = [];
+
+  const whiteWins = [];
+  const blackWins = [];
+  const draws = [];
+
+  const openingGroups = new Map();
+
+  let failed = 0;
+
+  // PROCESS EACH GAME
+
+  for(const pgn of chunks) {
+
+    try {
+
+      const headers = getHeaders(pgn);
+
+      const moves = parseMoves(pgn);
+
+      if(!moves.length) {
+        throw new Error('No moves found');
+      }
+
+      const game = {
+        headers,
+        moves
+      };
+
+      allGames.push(game);
+
+      // RESULT FILTER
+
+      if(headers.Result === '1-0') {
+
+        whiteWins.push(game);
+
+      } else if(headers.Result === '0-1') {
+
+        blackWins.push(game);
+
+      } else if(headers.Result === '1/2-1/2') {
+
+        draws.push(game);
+
+      }
+
+      // ECO FILTER
+
+      const eco = headers.ECO || 'Unknown_ECO';
+
+      if(!openingGroups.has(eco)) {
+
+        openingGroups.set(eco,[]);
+
+      }
+
+      openingGroups.get(eco).push(game);
+
+    } catch(error) {
+
+      failed++;
+
+      console.warn('PGN parsing error:',error);
+
+    }
+
+  }
+
+  if(!allGames.length) {
+
+    setStatus(
+      'No valid games found. Check PGN format.',
+      true
+    );
+
+    return;
+
+  }
+
+
+  // RESET EXPORTS
+
+  exportFiles = [];
+
+  $('downloads').innerHTML = '';
+
+
+  // WHITE WINS
+
+  const whitePGN = makeTreePGN(
+    whiteWins,
+    'White Wins'
+  );
+
+  if(whiteWins.length) {
+
+    addExportFile(
+      'Results/White_Wins.pgn',
+      whitePGN
+    );
+
+    createDownloadSection(
+      '♔ White Wins ('+whiteWins.length+')',
+      [{
+        name:'White_Wins.pgn',
+        content:whitePGN
+      }]
+    );
+
+  }
+
+
+  // BLACK WINS
+
+  const blackPGN = makeTreePGN(
+    blackWins,
+    'Black Wins'
+  );
+
+  if(blackWins.length) {
+
+    addExportFile(
+      'Results/Black_Wins.pgn',
+      blackPGN
+    );
+
+    createDownloadSection(
+      '♚ Black Wins ('+blackWins.length+')',
+      [{
+        name:'Black_Wins.pgn',
+        content:blackPGN
+      }]
+    );
+
+  }
+
+
+  // DRAWS
+
+  const drawPGN = makeTreePGN(
+    draws,
+    'Draw Games'
+  );
+
+  if(draws.length) {
+
+    addExportFile(
+      'Results/Draw_Games.pgn',
+      drawPGN
+    );
+
+    createDownloadSection(
+      '½ Draw Games ('+draws.length+')',
+      [{
+        name:'Draw_Games.pgn',
+        content:drawPGN
+      }]
+    );
+
+  }
+
+
+  // OPENING-WISE EXPORT
+
+  const openingFiles = [];
+
+  for(const [eco,games] of openingGroups) {
+
+    const pgn = makeTreePGN(
+      games,
+      'Opening '+eco,
+      eco
+    );
+
+    const file = {
+
+      name:`Opening_Repertoires/${eco}.pgn`,
+
+      content:pgn
+
+    };
+
+    openingFiles.push(file);
+
+    addExportFile(
+      file.name,
+      file.content
+    );
+
+  }
+
+
+  createDownloadSection(
+    '♟ Opening Repertoires ('+openingFiles.length+')',
+    openingFiles
+  );
+
+
+  // COMPLETE TREE
+
+  completePGN = makeTreePGN(
+    allGames,
+    'Complete Repertoire'
+  );
+
+  addExportFile(
+    'Complete_Repertoire.pgn',
+    completePGN
+  );
+
+  previewPGN = completePGN;
+
+  $('output').value = previewPGN;
+
+
+  // STATISTICS
+
+  const root = createNode();
+
+  for(const game of allGames) {
+
+    insertGame(root,game.moves);
+
+  }
+
+  const stats = getStatistics(root);
+
+  $('games').textContent = allGames.length;
+
+  $('whiteWins').textContent = whiteWins.length;
+
+  $('blackWins').textContent = blackWins.length;
+
+  $('draws').textContent = draws.length;
+
+  $('openings').textContent = openingGroups.size;
+
+  $('moves').textContent = stats.moves;
+
+  $('branches').textContent = stats.branches;
+
+  $('skipped').textContent = failed;
+
+
+  // ENABLE BUTTONS
+
+  $('downloadZip').disabled = false;
+
+  $('downloadComplete').disabled = false;
+
+  $('copy').disabled = false;
+
+
+  setStatus(
+
+    'Successfully processed '+allGames.length+
+    ' games. '+
+    whiteWins.length+' White wins, '+
+    blackWins.length+' Black wins, '+
+    draws.length+' draws, '+
+    openingGroups.size+' opening groups. '+
+    failed+' skipped.'
+
+  );
+
+}
+
+
+// IMPORT FILE
+
 $('file').addEventListener('change',async event=>{
 
   const file = event.target.files[0];
@@ -568,32 +1108,107 @@ $('file').addEventListener('change',async event=>{
 
   $('input').value = await file.text();
 
-  setStatus(file.name+' imported successfully.');
+  setStatus(
+    file.name+' imported successfully.'
+  );
 
 });
 
-// Buttons
-$('build').addEventListener('click',buildTree);
 
-$('download').addEventListener('click',downloadPGN);
+// BUILD BUTTON
 
-$('copy').addEventListener('click',copyPGN);
+$('build').addEventListener(
+  'click',
+  buildRepertoires
+);
+
+
+// ZIP BUTTON
+
+$('downloadZip').addEventListener(
+  'click',
+  downloadZIP
+);
+
+
+// COMPLETE PGN BUTTON
+
+$('downloadComplete').addEventListener(
+  'click',
+  ()=>downloadSingle(
+    'Complete_Repertoire.pgn',
+    completePGN
+  )
+);
+
+
+// COPY BUTTON
+
+$('copy').addEventListener('click',async()=>{
+
+  try {
+
+    await navigator.clipboard.writeText(
+      previewPGN
+    );
+
+    setStatus('PGN copied successfully.');
+
+  } catch(error) {
+
+    $('output').select();
+
+    document.execCommand('copy');
+
+    setStatus('PGN selected for copying.');
+
+  }
+
+});
+
+
+// CLEAR BUTTON
 
 $('clear').addEventListener('click',()=>{
 
-  $('input').value='';
-  $('output').value='';
+  $('input').value = '';
 
-  $('games').textContent='0';
-  $('moves').textContent='0';
-  $('branches').textContent='0';
+  $('output').value = '';
 
-  $('download').disabled=true;
-  $('copy').disabled=true;
+  $('downloads').innerHTML = '';
 
-  finalPGN='';
+  const resetIds = [
 
-  setStatus('Ready for new games.');
+    'games',
+    'whiteWins',
+    'blackWins',
+    'draws',
+    'openings',
+    'moves',
+    'branches',
+    'skipped'
+
+  ];
+
+  resetIds.forEach(id=>{
+
+    $(id).textContent = '0';
+
+  });
+
+  $('downloadZip').disabled = true;
+
+  $('downloadComplete').disabled = true;
+
+  $('copy').disabled = true;
+
+  exportFiles = [];
+
+  completePGN = '';
+
+  previewPGN = '';
+
+  setStatus('Ready for new PGN games.');
 
 });
 
