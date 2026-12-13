@@ -3,67 +3,51 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PGN Repertoire Maker</title>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;padding:18px;
-  background:#101318;color:#edf1f5;
-  font-family:Arial,sans-serif;
+  margin:0;padding:16px;background:#101318;color:#edf1f5;
+  font-family:Arial,sans-serif
 }
 .container{max-width:950px;margin:auto}
-h1{font-size:25px;margin-bottom:7px}
-h2{font-size:19px}
+h1{font-size:25px}
 .subtitle,.muted{color:#9ba6b2}
-.subtitle{margin-bottom:22px}
 .card{
   background:#1b2028;border:1px solid #303844;
-  border-radius:12px;padding:18px;margin-bottom:16px;
+  border-radius:12px;padding:17px;margin-bottom:15px
 }
 textarea{
   width:100%;min-height:260px;padding:13px;
-  background:#11161d;color:#edf1f5;
-  border:1px solid #3a4553;border-radius:8px;
-  font-family:monospace;font-size:13px;
+  background:#11161d;color:white;border:1px solid #3a4553;
+  border-radius:8px;font:13px monospace
 }
 button{
-  border:0;border-radius:8px;padding:11px 15px;
-  margin:5px 5px 5px 0;font-weight:bold;cursor:pointer;
+  border:0;border-radius:8px;padding:12px 15px;
+  margin:5px 5px 5px 0;font-weight:bold;cursor:pointer
 }
 .primary{background:#e5b94f;color:#171717}
 .success{background:#27845b;color:white}
 .secondary{background:#303b49;color:white}
-.danger{background:#a83e45;color:white}
-button:disabled{opacity:.45;cursor:not-allowed}
-.stats{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
-}
-.stat{background:#11161d;border-radius:9px;padding:13px}
-.stat strong{display:block;font-size:23px;margin-top:7px}
+button:disabled{opacity:.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#11161d;padding:12px;border-radius:8px}
+.stat strong{display:block;font-size:22px;margin-top:6px}
 .opening{
   background:#11161d;border:1px solid #303844;
-  border-radius:9px;padding:14px;margin-top:10px;
+  padding:13px;border-radius:9px;margin-top:9px
 }
-.file-row{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:10px;flex-wrap:wrap;
-}
+.file-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .preview{
-  background:#11161d;border-radius:8px;padding:13px;
-  overflow:auto;white-space:pre-wrap;
-  font:12px monospace;max-height:400px;
+  white-space:pre-wrap;overflow:auto;max-height:350px;
+  padding:12px;background:#11161d;border-radius:8px;
+  font:12px monospace
 }
 .hidden{display:none}
-#status{margin-top:12px;color:#e5b94f}
-@media(max-width:550px){
-  body{padding:11px}
-  .stats{grid-template-columns:repeat(2,1fr)}
-}
+#status{margin-top:12px;color:#e5b94f;white-space:pre-wrap}
+@media(max-width:550px){.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 
@@ -71,38 +55,31 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="container">
 
 <h1>♟ PGN Repertoire Maker</h1>
-<p class="subtitle">Organize games into opening-wise variation repertoires.</p>
+<p class="subtitle">Opening-wise PGN variation organizer</p>
 
 <div class="card">
-<h2>1. Import PGN Games</h2>
+<h3>1. Import PGN</h3>
 
-<textarea id="pgnInput"
-placeholder="Paste multiple PGN games here..."></textarea>
+<textarea id="pgnInput" placeholder="Paste your PGN games here..."></textarea>
 
 <br><br>
 <input type="file" id="fileInput" accept=".pgn,.txt" multiple>
-
 <br><br>
+
 <button class="primary" id="buildBtn">Build Repertoires</button>
 <button class="secondary" id="clearBtn">Clear</button>
 
-<p class="muted">
-Opening identification uses the PGN Event header.
-Example: [Event "1. Ruy Lopez"]
-</p>
-
-<div id="status"></div>
+<div id="status">Ready.</div>
 </div>
 
 <div id="results" class="hidden">
 
 <div class="card">
-<h2>2. Statistics</h2>
-
+<h3>2. Statistics</h3>
 <div class="stats">
-<div class="stat">Total Games<strong id="totalGames">0</strong></div>
+<div class="stat">Games<strong id="totalGames">0</strong></div>
 <div class="stat">Openings<strong id="totalOpenings">0</strong></div>
-<div class="stat">Invalid Games<strong id="invalidGames">0</strong></div>
+<div class="stat">Invalid<strong id="invalidGames">0</strong></div>
 <div class="stat">White Wins<strong id="whiteWins">0</strong></div>
 <div class="stat">Black Wins<strong id="blackWins">0</strong></div>
 <div class="stat">Draws<strong id="draws">0</strong></div>
@@ -110,18 +87,18 @@ Example: [Event "1. Ruy Lopez"]
 </div>
 
 <div class="card">
-<h2>3. Download</h2>
-<button class="success" id="zipBtn">Download All (ZIP)</button>
-<button class="secondary" id="completeBtn">Complete Repertoire PGN</button>
+<h3>3. Export</h3>
+<button class="success" id="zipBtn">Download All ZIP</button>
+<button class="secondary" id="completeBtn">Complete PGN</button>
 </div>
 
 <div class="card">
-<h2>4. Opening-wise Files</h2>
+<h3>4. Opening-wise Files</h3>
 <div id="openingList"></div>
 </div>
 
 <div class="card">
-<h2>5. Complete Repertoire Preview</h2>
+<h3>5. Preview</h3>
 <div class="preview" id="preview"></div>
 <button class="secondary" id="copyBtn">Copy PGN</button>
 </div>
@@ -132,35 +109,44 @@ Example: [Event "1. Ruy Lopez"]
 <script>
 "use strict";
 
-let openingGroups = new Map();
-let openingFiles = {};
-let zipFiles = {};
-let completePGN = "";
-
 const $ = id => document.getElementById(id);
 
-// ------------------------------
+let groups = new Map();
+let files = {};
+let completePGN = "";
+
+// -----------------------------
 // FILE IMPORT
-// ------------------------------
+// -----------------------------
 
-$("fileInput").addEventListener("change", async function(){
-  const contents = [];
+$("fileInput").addEventListener("change",async function(){
 
-  for(const file of this.files){
-    contents.push(await file.text());
+  try{
+    const parts = [];
+
+    for(const file of this.files){
+      parts.push(await file.text());
+    }
+
+    const old = $("pgnInput").value.trim();
+
+    $("pgnInput").value =
+      [old,...parts].filter(Boolean).join("\n\n");
+
+    $("status").textContent =
+      this.files.length + " file(s) imported.";
+
+  }catch(error){
+    $("status").textContent = "File import error: " + error.message;
   }
-
-  const existing = $("pgnInput").value.trim();
-
-  $("pgnInput").value =
-    [existing, ...contents].filter(Boolean).join("\n\n");
 });
 
-// ------------------------------
-// SPLIT PGN GAMES
-// ------------------------------
+// -----------------------------
+// SPLIT GAMES
+// -----------------------------
 
 function splitGames(text){
+
   text = text.replace(/\r/g,"").trim();
 
   if(!text) return [];
@@ -172,6 +158,7 @@ function splitGames(text){
   for(const line of lines){
 
     if(/^\s*\[Event\s+"/i.test(line) && current.length){
+
       const previous = current.join("\n").trim();
 
       if(previous) games.push(previous);
@@ -189,15 +176,14 @@ function splitGames(text){
   return games;
 }
 
-// ------------------------------
-// HEADER EXTRACTION
-// ------------------------------
+// -----------------------------
+// HEADERS
+// -----------------------------
 
-function getHeader(pgn, headerName){
-  const escaped = headerName.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+function getHeader(pgn,name){
 
   const regex = new RegExp(
-    "^\\s*\\[" + escaped + '\\s+"([^"]*)"\\]',
+    "^\\s*\\[" + name + '\\s+"([^"]*)"\\]',
     "im"
   );
 
@@ -206,84 +192,124 @@ function getHeader(pgn, headerName){
   return match ? match[1].trim() : "";
 }
 
-// ------------------------------
-// OPENING NAME
-// ------------------------------
-
-function cleanOpeningName(event){
+function cleanOpening(event){
 
   if(!event) return "Unknown Opening";
 
   return event
-    .replace(/^\s*\d+\s*\.\s*\.\.\.\s*/,"")
+    .replace(/^\s*\d+\s*\.\.\.\s*/,"")
     .replace(/^\s*\d+\s*\.\s*/,"")
     .trim() || "Unknown Opening";
 }
 
-// ------------------------------
-// SAFE FILE NAMES
-// ------------------------------
+// -----------------------------
+// EXTRACT MAINLINE MOVES
+// -----------------------------
 
-function safeFilename(name){
-  return name
-    .replace(/[\\/:*?"<>|]/g,"")
-    .replace(/\s+/g,"_")
-    .replace(/\.+$/g,"")
-    .substring(0,100) || "Unknown_Opening";
-}
+function getMoves(pgn){
 
-function uniqueFilename(name, used){
-  const base = safeFilename(name);
-  let filename = base + ".pgn";
-  let number = 2;
+  // Remove PGN headers
+  let text = pgn.replace(/^\s*\[[^\n]*\]\s*$/gm,"");
 
-  while(used.has(filename.toLowerCase())){
-    filename = base + "_" + number + ".pgn";
-    number++;
+  // Remove comments
+  text = text.replace(/\{[^}]*\}/g," ");
+  text = text.replace(/;[^\n]*/g," ");
+
+  // Remove nested parenthesized variations
+  function removeVariations(source){
+
+    let output = "";
+    let depth = 0;
+
+    for(const char of source){
+
+      if(char === "("){
+        depth++;
+        continue;
+      }
+
+      if(char === ")"){
+        if(depth > 0) depth--;
+        continue;
+      }
+
+      if(depth === 0) output += char;
+    }
+
+    return output;
   }
 
-  used.add(filename.toLowerCase());
+  text = removeVariations(text);
 
-  return filename;
+  // Remove move numbers attached to SAN
+  text = text.replace(/\d+\.(?:\.\.)?/g," ");
+
+  // Remove NAGs
+  text = text.replace(/\$\d+/g," ");
+
+  const tokens = text.trim().split(/\s+/);
+
+  const moves = [];
+
+  for(let token of tokens){
+
+    token = token.trim();
+
+    if(!token) continue;
+
+    if(/^(1-0|0-1|1\/2-1\/2|\*)$/.test(token)){
+      break;
+    }
+
+    if(/^(1-0|0-1|1\/2-1\/2|\*)/.test(token)){
+      break;
+    }
+
+    if(/^\d+\.{1,3}$/.test(token)) continue;
+    if(/^e\.?p\.?$/i.test(token)) continue;
+    if(/^%/.test(token)) continue;
+
+    // Remove punctuation annotations
+    token = token.replace(/[!?]+$/g,"");
+
+    if(token) moves.push(token);
+  }
+
+  return moves;
 }
 
-// ------------------------------
-// PARSE GAME
-// ------------------------------
+// -----------------------------
+// VALIDATE BASIC SAN FORMAT
+// -----------------------------
+
+function isValidMoveToken(move){
+
+  // Standard SAN token format.
+  // Does not independently verify chess legality.
+  return /^(?:O-O(?:-O)?|0-0(?:-0)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?|[a-h]x[a-h][1-8](?:=[QRBN])?[+#]?)$/.test(move);
+}
 
 function parseGame(pgn){
 
-  try{
-    const chess = new Chess();
+  const moves = getMoves(pgn);
 
-    const loaded = chess.load_pgn(pgn,{sloppy:true});
-    const moves = chess.history();
+  if(!moves.length) return null;
 
-    if(loaded === false || moves.length === 0){
-      return null;
-    }
+  // Reject obvious non-SAN tokens
+  if(!moves.every(isValidMoveToken)) return null;
 
-    const result = getHeader(pgn,"Result") || "*";
+  const result = getHeader(pgn,"Result") || "*";
 
-    return {
-      moves,
-      result
-    };
-
-  }catch(error){
-    return null;
-  }
+  return {moves,result};
 }
 
-// ------------------------------
-// VARIATION TREE
-// ------------------------------
+// -----------------------------
+// TREE
+// -----------------------------
 
 function createTree(games){
 
-  const root = {
-    children:new Map()
-  };
+  const root = {children:new Map()};
 
   for(const game of games){
 
@@ -305,244 +331,271 @@ function createTree(games){
   return root;
 }
 
-// ------------------------------
-// MOVE NUMBER FORMATTING
-// ------------------------------
+// -----------------------------
+// MOVE NUMBERS
+// -----------------------------
 
-function moveToken(move, ply){
+function moveLabel(move,ply){
 
-  const number = Math.floor(ply / 2) + 1;
+  const number = Math.floor(ply/2)+1;
 
-  if(ply % 2 === 0){
+  if(ply%2===0){
     return number + ". " + move;
   }
 
   return number + "... " + move;
 }
 
-// ------------------------------
-// PGN VARIATION RENDERER
-// ------------------------------
+// -----------------------------
+// PGN TREE RENDER
+// -----------------------------
 
-function renderPosition(position, ply){
+function renderLine(node,ply){
+
+  let output = moveLabel(node.move,ply);
+
+  const children = [...node.children.values()];
+
+  // Alternative continuations after this move
+  if(children.length){
+
+    const main = children[0];
+
+    for(let i=1;i<children.length;i++){
+
+      output += " (" +
+        renderLine(children[i],ply+1) + ")";
+    }
+
+    output += " " + renderLine(main,ply+1);
+  }
+
+  return output;
+}
+
+function renderPosition(position,ply){
 
   const children = [...position.children.values()];
 
-  if(children.length === 0) return "";
+  if(!children.length) return "";
 
-  // First encountered move is the main line
   const main = children[0];
 
-  let output = moveToken(main.move,ply);
+  let output = moveLabel(main.move,ply);
 
-  // Other moves are alternative variations
+  // Alternative moves at this position
   for(let i=1;i<children.length;i++){
 
-    const alternative = children[i];
-
-    const variation =
-      renderSingleMove(alternative,ply);
-
-    output += " (" + variation + ")";
+    output += " (" +
+      renderLine(children[i],ply) + ")";
   }
 
-  // Continue through the main line
-  const continuation =
-    renderPosition(main,ply+1);
+  // Main continuation
+  if(main.children.size){
 
-  if(continuation){
-    output += " " + continuation;
-  }
+    const next = [...main.children.values()][0];
 
-  return output;
-}
+    output += " " + renderLine(next,ply+1);
 
-function renderSingleMove(node,ply){
+    // Handle further alternatives at the next position
+    const rest = [...main.children.values()];
 
-  let output = moveToken(node.move,ply);
-
-  const continuation =
-    renderPosition(node,ply+1);
-
-  if(continuation){
-    output += " " + continuation;
+    for(let i=1;i<rest.length;i++){
+      output += " (" + renderLine(rest[i],ply+1) + ")";
+    }
   }
 
   return output;
 }
 
-// ------------------------------
-// CREATE PGN FILE
-// ------------------------------
+// -----------------------------
+// PGN GENERATOR
+// -----------------------------
 
-function makeTreePGN(opening,games){
+function makePGN(opening,games){
 
   const tree = createTree(games);
-
   const moves = renderPosition(tree,0);
 
-  const safeHeader = opening.replace(/"/g,"'");
+  const name = opening.replace(/"/g,"'");
 
-  const headers = [
-    '[Event "' + safeHeader + '"]',
+  return [
+    '[Event "' + name + '"]',
     '[Site "?"]',
     '[Date "????.??.??"]',
     '[Round "?"]',
     '[White "White"]',
     '[Black "Black"]',
-    '[Result "*"]'
-  ];
-
-  return headers.join("\n") +
-    "\n\n" + moves + " *\n";
+    '[Result "*"]',
+    "",
+    moves + " *"
+  ].join("\n");
 }
 
-// ------------------------------
-// BUILD REPERTOIRES
-// ------------------------------
+// -----------------------------
+// FILE NAME
+// -----------------------------
 
-function buildRepertoires(){
+function safeName(name){
 
-  const raw = $("pgnInput").value.trim();
+  return name
+    .replace(/[\\/:*?"<>|]/g,"")
+    .replace(/\s+/g,"_")
+    .replace(/\.+$/g,"")
+    .slice(0,100) || "Unknown_Opening";
+}
 
-  if(!raw){
-    alert("Please paste or upload PGN games.");
-    return;
+function uniqueName(name,used){
+
+  const base = safeName(name);
+  let filename = base + ".pgn";
+  let count = 2;
+
+  while(used.has(filename.toLowerCase())){
+    filename = base + "_" + count + ".pgn";
+    count++;
   }
 
-  if(typeof Chess === "undefined" ||
-     typeof JSZip === "undefined"){
-    alert("Libraries could not load. Check your internet connection.");
-    return;
-  }
+  used.add(filename.toLowerCase());
 
-  $("status").textContent = "Processing games...";
+  return filename;
+}
 
-  openingGroups = new Map();
-  openingFiles = {};
-  zipFiles = {};
-  completePGN = "";
+// -----------------------------
+// BUILD
+// -----------------------------
 
-  const games = splitGames(raw);
+function build(){
 
-  let invalid = 0;
-  let whiteWins = 0;
-  let blackWins = 0;
-  let draws = 0;
+  try{
 
-  // Read every game
-  for(const pgn of games){
+    const raw = $("pgnInput").value.trim();
 
-    const parsed = parseGame(pgn);
-
-    if(!parsed){
-      invalid++;
-      continue;
+    if(!raw){
+      alert("Please paste or upload PGN first.");
+      return;
     }
 
-    const event = getHeader(pgn,"Event");
-    const opening = cleanOpeningName(event);
+    $("status").textContent = "Processing...";
 
-    if(!openingGroups.has(opening)){
-      openingGroups.set(opening,[]);
+    groups = new Map();
+    files = {};
+    completePGN = "";
+
+    const chunks = splitGames(raw);
+
+    let invalid = 0;
+    let white = 0;
+    let black = 0;
+    let draw = 0;
+
+    for(const pgn of chunks){
+
+      const game = parseGame(pgn);
+
+      if(!game){
+        invalid++;
+        continue;
+      }
+
+      const opening = cleanOpening(getHeader(pgn,"Event"));
+
+      if(!groups.has(opening)){
+        groups.set(opening,[]);
+      }
+
+      groups.get(opening).push(game);
+
+      if(game.result==="1-0") white++;
+      else if(game.result==="0-1") black++;
+      else if(game.result==="1/2-1/2") draw++;
     }
 
-    openingGroups.get(opening).push(parsed);
+    const used = new Set();
+    const allParts = [];
+    const zipContents = {};
 
-    if(parsed.result === "1-0"){
-      whiteWins++;
-    }else if(parsed.result === "0-1"){
-      blackWins++;
-    }else if(parsed.result === "1/2-1/2"){
-      draws++;
-    }
-  }
+    for(const [opening,games] of groups){
 
-  const usedNames = new Set();
-  const completeParts = [];
+      const filename = uniqueName(opening,used);
+      const content = makePGN(opening,games);
 
-  const resultTypes = [
-    {key:"1-0",folder:"White_Wins"},
-    {key:"0-1",folder:"Black_Wins"},
-    {key:"1/2-1/2",folder:"Draws"}
-  ];
+      files[filename] = content;
+      zipContents["Openings/"+filename] = content;
 
-  // Build each opening separately
-  for(const [opening,openingGames] of openingGroups){
+      allParts.push(content);
 
-    const filename = uniqueFilename(opening,usedNames);
+      const resultFolders = [
+        {result:"1-0",folder:"White_Wins"},
+        {result:"0-1",folder:"Black_Wins"},
+        {result:"1/2-1/2",folder:"Draws"}
+      ];
 
-    const pgn = makeTreePGN(opening,openingGames);
+      for(const item of resultFolders){
 
-    openingFiles[filename] = pgn;
+        const filtered = games.filter(
+          g=>g.result===item.result
+        );
 
-    zipFiles["Openings/" + filename] = pgn;
+        if(filtered.length){
 
-    completeParts.push(pgn);
-
-    // Result-wise files, also separated by opening
-    for(const type of resultTypes){
-
-      const filtered = openingGames.filter(
-        game => game.result === type.key
-      );
-
-      if(filtered.length){
-
-        const resultPGN = makeTreePGN(opening,filtered);
-
-        zipFiles[
-          "Results/" + type.folder + "/" + filename
-        ] = resultPGN;
+          zipContents[
+            "Results/"+item.folder+"/"+filename
+          ] = makePGN(opening,filtered);
+        }
       }
     }
+
+    completePGN = allParts.join("\n\n");
+
+    const total = [...groups.values()]
+      .reduce((sum,g)=>sum+g.length,0);
+
+    $("totalGames").textContent = total;
+    $("totalOpenings").textContent = groups.size;
+    $("invalidGames").textContent = invalid;
+    $("whiteWins").textContent = white;
+    $("blackWins").textContent = black;
+    $("draws").textContent = draw;
+
+    showOpeningList();
+
+    $("preview").textContent = completePGN;
+    $("results").classList.remove("hidden");
+
+    // Store result folders for ZIP
+    window.zipContents = zipContents;
+
+    $("status").textContent =
+      "Completed! " + total + " games, " +
+      groups.size + " openings, " + invalid + " invalid.";
+
+  }catch(error){
+
+    console.error(error);
+
+    $("status").textContent =
+      "Error: " + error.message;
   }
-
-  completePGN = completeParts.join("\n");
-
-  const total = [...openingGroups.values()]
-    .reduce((sum,group)=>sum+group.length,0);
-
-  showResults({
-    total,
-    invalid,
-    whiteWins,
-    blackWins,
-    draws
-  });
-
-  $("status").textContent =
-    "Successfully processed " + total + " games.";
 }
 
-// ------------------------------
-// DISPLAY RESULTS
-// ------------------------------
+// -----------------------------
+// OPENING LIST
+// -----------------------------
 
-function showResults(stats){
-
-  $("results").classList.remove("hidden");
-
-  $("totalGames").textContent = stats.total;
-  $("totalOpenings").textContent = openingGroups.size;
-  $("invalidGames").textContent = stats.invalid;
-  $("whiteWins").textContent = stats.whiteWins;
-  $("blackWins").textContent = stats.blackWins;
-  $("draws").textContent = stats.draws;
+function showOpeningList(){
 
   const list = $("openingList");
-
   list.replaceChildren();
 
-  for(const [opening,games] of openingGroups){
+  for(const [opening,games] of groups){
 
-    const filename = Object.keys(openingFiles).find(
-      file => openingFiles[file] ===
-        makeTreePGN(opening,games)
+    const filename = Object.keys(files).find(
+      name => files[name] === makePGN(opening,games)
     );
 
-    const div = document.createElement("div");
-    div.className = "opening";
+    const box = document.createElement("div");
+    box.className = "opening";
 
     const row = document.createElement("div");
     row.className = "file-row";
@@ -562,21 +615,19 @@ function showResults(stats){
     button.className = "success";
     button.textContent = "Download PGN";
 
-    button.onclick = () => {
-      if(filename) downloadFile(filename,openingFiles[filename]);
-    };
+    button.addEventListener("click",()=>{
+      downloadFile(filename,files[filename]);
+    });
 
     row.append(info,button);
-    div.append(row);
-    list.append(div);
+    box.append(row);
+    list.append(box);
   }
-
-  $("preview").textContent = completePGN;
 }
 
-// ------------------------------
-// DOWNLOAD FILE
-// ------------------------------
+// -----------------------------
+// DOWNLOAD
+// -----------------------------
 
 function downloadFile(filename,content){
 
@@ -586,8 +637,8 @@ function downloadFile(filename,content){
   );
 
   const url = URL.createObjectURL(blob);
-
   const link = document.createElement("a");
+
   link.href = url;
   link.download = filename;
 
@@ -595,28 +646,64 @@ function downloadFile(filename,content){
   link.click();
   link.remove();
 
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 
-// ------------------------------
-// DOWNLOAD ZIP
-// ------------------------------
+$("completeBtn").addEventListener("click",()=>{
+  downloadFile("Complete_Repertoire.pgn",completePGN);
+});
 
-async function downloadZip(){
+// -----------------------------
+// ZIP
+// -----------------------------
 
-  if(Object.keys(zipFiles).length === 0) return;
+$("zipBtn").addEventListener("click",async()=>{
+
+  try{
+
+    if(!window.JSZip){
+
+      $("status").textContent = "Loading ZIP library...";
+
+      const script = document.createElement("script");
+
+      script.src =
+        "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+
+      script.onload = async()=>{
+        await makeZip();
+      };
+
+      script.onerror = ()=>{
+        $("status").textContent =
+          "ZIP library failed to load. Individual PGN downloads still work.";
+      };
+
+      document.head.appendChild(script);
+
+      return;
+    }
+
+    await makeZip();
+
+  }catch(error){
+    $("status").textContent = "ZIP error: " + error.message;
+  }
+});
+
+async function makeZip(){
 
   const zip = new JSZip();
 
-  for(const [path,content] of Object.entries(zipFiles)){
+  for(const [path,content] of Object.entries(window.zipContents||{})){
     zip.file(path,content);
   }
 
   const blob = await zip.generateAsync({type:"blob"});
 
   const url = URL.createObjectURL(blob);
-
   const link = document.createElement("a");
+
   link.href = url;
   link.download = "Chess_Repertoires.zip";
 
@@ -624,67 +711,45 @@ async function downloadZip(){
   link.click();
   link.remove();
 
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+
+  $("status").textContent = "ZIP downloaded.";
 }
 
-// ------------------------------
-// COMPLETE REPERTOIRE
-// ------------------------------
-
-function downloadComplete(){
-
-  if(!completePGN) return;
-
-  downloadFile(
-    "Complete_Repertoire.pgn",
-    completePGN
-  );
-}
-
-// ------------------------------
+// -----------------------------
 // COPY
-// ------------------------------
+// -----------------------------
 
-async function copyComplete(){
+$("copyBtn").addEventListener("click",async()=>{
 
   try{
-
     await navigator.clipboard.writeText(completePGN);
-
-    alert("PGN copied successfully!");
-
+    $("status").textContent = "Copied successfully.";
   }catch(error){
-
-    alert("Copy failed. Please copy from preview manually.");
+    $("status").textContent = "Clipboard unavailable. Copy from preview.";
   }
-}
+});
 
-// ------------------------------
+// -----------------------------
 // CLEAR
-// ------------------------------
+// -----------------------------
 
-function clearAll(){
+$("clearBtn").addEventListener("click",()=>{
 
   $("pgnInput").value = "";
   $("fileInput").value = "";
   $("results").classList.add("hidden");
   $("openingList").replaceChildren();
   $("preview").textContent = "";
-  $("status").textContent = "";
+  $("status").textContent = "Cleared.";
 
-  openingGroups.clear();
-  openingFiles = {};
-  zipFiles = {};
+  groups = new Map();
+  files = {};
   completePGN = "";
-}
+  window.zipContents = {};
+});
 
-// BUTTON EVENTS
-
-$("buildBtn").addEventListener("click",buildRepertoires);
-$("clearBtn").addEventListener("click",clearAll);
-$("zipBtn").addEventListener("click",downloadZip);
-$("completeBtn").addEventListener("click",downloadComplete);
-$("copyBtn").addEventListener("click",copyComplete);
+$("buildBtn").addEventListener("click",build);
 
 </script>
 </body>
