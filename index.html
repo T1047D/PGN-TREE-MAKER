@@ -389,9 +389,9 @@ function getHeaders(pgn) {
 
 const OPENING_DATABASE = [
 
-  ["Ruy Lopez", "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7"],
+  ["Ruy Lopez", "e4 e5 Nf3 Nc6 Bb5"],
 
-  ["Italian Game", "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 a6"],
+  ["Italian Game", "e4 e5 Nf3 Nc6 Bc4"],
 
   ["Sicilian Najdorf", "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6"],
 
@@ -403,23 +403,23 @@ const OPENING_DATABASE = [
 
   ["Sicilian Alapin", "e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 Nc6"],
 
-  ["French Winawer", "e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3"],
+  ["French", "e4 e6 d4 d5"],
 
   ["French Steinitz", "e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 f4 c5"],
 
-  ["French Exchange", "e4 e6 d4 d5 exd5 exd5 Nf3 Nf6 Bd3 Bd6"],
+  ["French Exchange", "e4 e6 d4 d5 exd5 exd5"],
 
-  ["French Advance", "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6"],
+  ["French Advance", "e4 e6 d4 d5 e5"],
 
-  ["Caro-Kann Classical", "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6"],
+  ["Caro-Kann", "e4 c6"],
 
-  ["Caro-Kann Advance", "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 Nd7"],
+  ["Caro-Kann Advance", "e4 c6 d4 d5"],
 
   ["Caro-Kann Exchange", "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6"],
 
-  ["Queen's Gambit Declined", "d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O"],
+  ["Queen's Gambit", "d4 d5 c4 e6"],
 
-  ["Queen's Gambit Accepted", "d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5"],
+  ["Queen's Gambit Accepted", "d4 d5 c4 dxc4"],
 
   ["Slav Defense", "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5"],
 
@@ -427,7 +427,7 @@ const OPENING_DATABASE = [
 
   ["Catalan Opening", "d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O"],
 
-  ["King's Indian Defense", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O"],
+  ["King's Indian Defense", "d4 Nf6 c4 g6 Nc3 Bg7"],
 
   ["King's Indian Samisch", "d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O"],
 
@@ -451,41 +451,41 @@ const OPENING_DATABASE = [
 
   ["Torre Attack", "d4 Nf6 Nf3 e6 Bg5 c5 e3 Qb6 Nbd2 Qxb2"],
 
-  ["English Opening", "c4 e5 Nc3 Nf6 Nf3 Nc6 g3 d5 cxd5 Nxd5"],
+  ["English Opening", "c4 e5 Nc3 Nf6"],
 
   ["Reti Opening", "Nf3 d5 g3 Nf6 Bg2 e6 O-O Be7 c4 O-O"],
 
-  ["King's Gambit", "e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 Nf6"],
+  ["King's Gambit", "e4 e5 f4"],
 
-  ["Vienna Game", "e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4 Qf3 Nc6"],
+  ["Vienna Game", "e4 e5 Nc3 Nf6 f4"],
 
-  ["Scotch Game", "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6"],
+  ["Scotch Game", "e4 e5 Nf3 Nc6 d4"],
 
-  ["Four Knights Game", "e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bb4 O-O O-O"],
+  ["Four Knights Game", "e4 e5 Nf3 Nc6 Nc3 Nf6"],
 
-  ["Petrov Defense", "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5"],
+  ["Petrov Defense", "e4 e5 Nf3"],
 
-  ["Scandinavian Defense", "e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6"],
+  ["Scandinavian Defense", "e4 d5"],
 
-  ["Alekhine Defense", "e4 Nf6 e5 Nd5 d4 d6 Nf3 dxe5 Nxe5 c6"],
+  ["Alekhine Defense", "e4 Nf6"],
 
-  ["Pirc Defense", "e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Bc4 O-O"],
+  ["Pirc Defense", "e4 d6 d4 Nf6"],
 
-  ["Modern Defense", "e4 g6 d4 Bg7 Nc3 d6 Nf3 Nf6 Bc4 O-O"],
+  ["Modern Defense", "e4 g6 d4 Bg7"],
 
-  ["Evans Gambit", "e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5"],
+  ["Evans Gambit", "e4 e5 Nf3 Nc6 Bc4"],
 
-  ["Two Knights Defense", "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O"],
+  ["Two Knights Defense", "e4 e5 Nf3 Nc6"],
 
-  ["Philidor Defense", "e4 e5 Nf3 d6 d4 Nf6 Nc3 Nbd7 Bc4 Be7"],
+  ["Philidor Defense", "e4 e5 Nf3 d6 d4"],
 
-  ["Bird Opening", "f4 d5 Nf3 Nf6 e3 e6 b3 c5 Bb5 Bd7"],
+  ["Bird Opening", "f4"],
 
-  ["Larsen Opening", "b3 e5 Bb2 Nc6 e3 d5 Bb5 Bd6 Nf3 Qe7"],
+  ["Larsen Opening", "b3 e5"],
 
-  ["Polish Opening", "b4 d5 Bb2 Qd6 b5 Qb6 a3 Nf6 Nf3 e5"],
+  ["Polish Opening", "b4 d5"],
 
-  ["Grob Opening", "g4 d5 Bg2 Bxg4 c4 c6 Qb3 e6 cxd5 Qxd5"],
+  ["Grob Opening", "g4 d5"],
 
   ["Spanish Exchange", "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O f6"]
 
